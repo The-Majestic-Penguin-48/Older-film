@@ -308,7 +308,7 @@ export const Older: React.FC = () => {
         <Sfx src="riser" at={T.sun + SUN_DUR - 80} vol={0.35} />
 
         {/* ---------------- 4 Birth ---------------- */}
-        <Sfx src="fuse" at={T.birth + BIRTH_SFX.fuse} vol={0.95} />
+        <Sfx src="fuse" at={T.birth + BIRTH_SFX.fuse} vol={0.6} />
         <Sfx src="birth" at={T.birth + BIRTH_SFX.born} vol={0.7} />
         <Sfx src="blip" at={T.birth + BIRTH_SFX.open} vol={0.5} />
         <Sfx src="pop2" at={T.birth + BIRTH_SFX.smile} vol={0.5} />
@@ -340,11 +340,11 @@ export const Older: React.FC = () => {
         ))}
         <Sfx src="fizz" at={T.conv + 200} vol={0.25} />
         <Sfx src="fizz" at={T.conv + 280} vol={0.3} />
-        <Sfx src="riser" at={T.conv + CONV_SFX.riser} vol={0.7} />
+        <Sfx src="riser" at={T.conv + CONV_SFX.riser} vol={0.4} />
 
         {/* ---------------- 8 Escape ---------------- */}
-        <Sfx src="plop" at={T.esc + ESC_SFX.pop} vol={0.8} />
-        <Sfx src="boom" at={T.esc + ESC_SFX.burst} vol={0.95} />
+        <Sfx src="plop" at={T.esc + ESC_SFX.pop} vol={0.5} />
+        <Sfx src="boom" at={T.esc + ESC_SFX.burst} vol={0.65} />
         <Sfx src="fizz" at={T.esc + ESC_SFX.fizz} vol={0.7} />
         <Sfx src="blip" at={T.esc + ESC_SFX.type} vol={0.5} />
         <Sfx src="chime" at={T.esc + ESC_SFX.pop2} vol={0.6} />
