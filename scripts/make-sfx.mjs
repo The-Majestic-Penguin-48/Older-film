@@ -942,3 +942,242 @@ write(
     0.4,
   );
 }
+
+// ===========================================================================
+// Long beds (v2). The first beds were 3.5-12 s loops: you could hear the
+// same birds, waves and crickets come round again, and the drone pulsed.
+// These are 60 s long with every event placed at seeded random times and
+// every level drifting slowly, so nothing audibly repeats in a scene.
+// Each has its own random stream, so adding one never changes another.
+// ===========================================================================
+const rngOf = (s) => () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+const drift = (r, hz, seconds) => {
+  // Smooth random curve in 0..1, one new point every 1/hz seconds.
+  const n = Math.ceil(seconds * hz) + 3;
+  const pts = Array.from({ length: n }, () => r());
+  return (t) => {
+    const x = t * hz;
+    const i = Math.floor(x);
+    const f = x - i;
+    const u = f * f * (3 - 2 * f);
+    return pts[i] * (1 - u) + pts[i + 1] * u;
+  };
+};
+const BED = 60;
+const bed = (name, gain, seedN, build) => {
+  const r = rngOf(seedN);
+  const wn = () => r() * 2 - 1;
+  write(name, loopify(BED, build(r, wn), 2.0), gain);
+};
+
+// A quiet neon hum: steady mains tone, no wobble, no buzz.
+bed("bed_hum", 0.3, 101, (r, wn) => {
+  const lp = lowpass(0.02);
+  const d = drift(r, 0.08, BED + 3);
+  return (t) => (0.85 + 0.15 * d(t)) * (0.6 * Math.sin(TAU * 60 * t) + 0.18 * Math.sin(TAU * 120 * t)) + 0.25 * lp(wn());
+});
+
+// Dread: a low, dark, slowly shifting chord. It swells and settles at random,
+// never on a beat.
+bed("bed_dread", 0.55, 202, (r, wn) => {
+  const lp = lowpass(0.006);
+  const parts = [55, 65.41, 82.41, 110, 130.81].map((f) => ({ f, d: drift(r, 0.05 + r() * 0.05, BED + 3) }));
+  return (t) => {
+    let s = 0;
+    parts.forEach(({ f, d }, i) => (s += (0.25 + 0.75 * d(t)) * (Math.sin(TAU * f * t) + 0.3 * Math.sin(TAU * f * 2.003 * t)) / (1 + i * 0.4)));
+    return 0.6 * s + 1.5 * lp(wn());
+  };
+});
+
+// God's presence: the same warm "ah" voices, each voice slowly rising and
+// falling on its own, so the chord breathes instead of looping.
+{
+  const voices = [146.83, 220.25, 293.66, 367.08, 440.49];
+  const formant = (f) => Math.exp(-(((f - 720) / 260) ** 2)) + 0.6 * Math.exp(-(((f - 1150) / 320) ** 2)) + 0.25 * Math.exp(-(((f - 2600) / 500) ** 2));
+  bed("bed_holy", 0.4, 303, (r) => {
+    const lv = voices.map(() => drift(r, 0.06 + r() * 0.04, BED + 3));
+    const amp = voices.map((f0) => {
+      const a = [];
+      for (let k = 1; k <= 10 && f0 * k <= 4000; k++) a.push(formant(f0 * k) / k ** 0.6);
+      return a;
+    });
+    return (t) => {
+      let s = 0;
+      voices.forEach((f0, vi) => {
+        const v = 0.45 + 0.55 * lv[vi](t);
+        const vib = 1 + 0.0025 * Math.sin(TAU * (4.6 + vi * 0.3) * t + vi);
+        amp[vi].forEach((a, k) => (s += v * a * Math.sin(TAU * f0 * (k + 1) * vib * t + (k + 1) * vi)));
+      });
+      return s;
+    };
+  });
+}
+
+// Garden: warm air and birds that never sing the same phrase twice.
+bed("bed_garden", 0.4, 404, (r, wn) => {
+  const lp = lowpass(0.01);
+  const d = drift(r, 0.1, BED + 3);
+  const calls = [];
+  for (let c = 0.3 + r(); c < BED + 2; c += 0.9 + r() * 2.6) {
+    const notes = 1 + Math.floor(r() * 4);
+    const base = 2200 + r() * 1800;
+    const sweep = (r() - 0.4) * 1400;
+    const vol = 0.05 + r() * 0.09;
+    const len = 0.05 + r() * 0.08;
+    for (let n = 0; n < notes; n++) calls.push({ t: c + n * (len + 0.03 + r() * 0.06), base: base * (1 + (r() - 0.5) * 0.15), sweep, vol, len });
+  }
+  return (t) => {
+    let s = (0.8 + 0.4 * d(t)) * lp(wn());
+    for (const k of calls) {
+      const u = t - k.t;
+      if (u > 0 && u < k.len) {
+        const e = Math.sin((Math.PI * u) / k.len);
+        s += k.vol * e * Math.sin(TAU * (k.base + k.sweep * (u / k.len)) * u);
+      }
+    }
+    return s;
+  };
+});
+
+// Open field by day: soft air, a distant bird now and then.
+bed("bed_field", 0.32, 505, (r, wn) => {
+  const lp = lowpass(0.006);
+  const d = drift(r, 0.07, BED + 3);
+  const calls = [];
+  for (let c = 1 + r() * 2; c < BED + 2; c += 3 + r() * 6) {
+    const notes = 1 + Math.floor(r() * 3);
+    const base = 2600 + r() * 1200;
+    for (let n = 0; n < notes; n++) calls.push({ t: c + n * 0.18, f: base * (1 + (r() - 0.5) * 0.2), vol: 0.03 + r() * 0.04 });
+  }
+  return (t) => {
+    let s = (0.5 + 0.25 * d(t)) * lp(wn());
+    for (const k of calls) {
+      const u = t - k.t;
+      if (u > 0 && u < 0.08) s += k.vol * Math.sin((Math.PI * u) / 0.08) * Math.sin(TAU * (k.f + 600 * Math.sin((Math.PI * u) / 0.08)) * u);
+    }
+    return s;
+  };
+});
+
+// Night: crickets that chirp at their own uneven pace, and rest now and then.
+const crickets = (r, count) => {
+  const out = [];
+  for (let c = 0; c < count; c++) {
+    const f = 3700 + r() * 900;
+    const vol = 0.08 + r() * 0.1;
+    const gate = drift(r, 0.08, BED + 3);
+    let t = r();
+    while (t < BED + 2) {
+      out.push({ t, f, vol, gate });
+      t += 0.55 + r() * 0.9;
+    }
+  }
+  return (t) => {
+    let s = 0;
+    for (const k of out) {
+      if (k.gate(k.t) < 0.3) continue;
+      for (let p = 0; p < 3; p++) {
+        const u = t - k.t - p * 0.045;
+        if (u > 0 && u < 0.022) s += k.vol * Math.sin(Math.PI * (u / 0.022)) * Math.sin(TAU * k.f * u);
+      }
+    }
+    return s;
+  };
+};
+bed("bed_night", 0.4, 606, (r, wn) => {
+  const lp = lowpass(0.008);
+  const d = drift(r, 0.05, BED + 3);
+  const cr = crickets(r, 3);
+  return (t) => (0.7 + 0.5 * d(t)) * 1.2 * lp(wn()) + cr(t);
+});
+bed("bed_dusk", 0.36, 707, (r, wn) => {
+  const lp = lowpass(0.005);
+  const cr = crickets(r, 2);
+  return (t) => 0.35 * lp(wn()) + cr(t);
+});
+
+// Wind: slow gusts at uneven times.
+bed("bed_wind", 0.42, 808, (r, wn) => {
+  const lp = lowpass(0.008);
+  const g = drift(r, 0.12, BED + 3);
+  return (t) => lp(wn()) * (0.35 + 0.75 * g(t) ** 2);
+});
+
+// Sea: soft waves that each arrive at their own time and size.
+bed("bed_sea", 0.42, 909, (r, wn) => {
+  const lp = lowpass(0.03);
+  const waves = [];
+  for (let c = r() * 2; c < BED + 4; c += 4 + r() * 4.5) waves.push({ t: c, a: 0.4 + r() * 0.6, len: 2.5 + r() * 2 });
+  return (t) => {
+    let w = 0.2;
+    for (const k of waves) {
+      const u = (t - k.t) / k.len;
+      if (u > 0 && u < 1) w += k.a * Math.sin(Math.PI * u) ** 2 * (1 - 0.4 * u);
+    }
+    return lp(wn()) * w;
+  };
+});
+
+// The deep: dark water in the void, uneven swells.
+bed("bed_deep", 0.5, 1010, (r, wn) => {
+  const lp1 = lowpass(0.004);
+  const lp2 = lowpass(0.02);
+  const a = drift(r, 0.1, BED + 3);
+  const b = drift(r, 0.17, BED + 3);
+  return (t) => 4 * lp1(wn()) * (0.4 + 0.6 * a(t)) + 0.6 * lp2(wn()) * b(t) + 0.25 * Math.sin(TAU * 41 * t);
+});
+
+// The flaming sword: roar with uneven flicker and scattered crackles.
+bed("bed_flame", 0.45, 1111, (r, wn) => {
+  const lp = lowpass(0.05);
+  const f = drift(r, 1.3, BED + 3);
+  const cracks = [];
+  for (let c = r() * 0.3; c < BED + 2; c += 0.04 + r() * 0.5) cracks.push({ t: c, a: 0.2 + r() * 0.6 });
+  let ci = 0;
+  return (t) => {
+    while (ci < cracks.length - 1 && cracks[ci].t + 0.01 < t) ci++;
+    const k = cracks[ci];
+    const u = t - k.t;
+    const cr = u > 0 && u < 0.008 ? k.a * wn() : 0;
+    return 1.2 * lp(wn()) * (0.65 + 0.35 * f(t)) + cr;
+  };
+});
+
+// Wooden mallet notes (a pitched family) for a row of animals.
+[196, 220, 261.63, 293.66, 329.63, 392].forEach((f, i) => {
+  write(
+    `wood${i + 1}`,
+    make(0.9, (t) => {
+      const e = Math.min(1, t / 0.003) * Math.exp(-t / 0.18);
+      const e2 = Math.exp(-t / 0.05);
+      return e * Math.sin(TAU * f * t) + 0.35 * e2 * Math.sin(TAU * f * 3.93 * t) + 0.12 * e2 * Math.sin(TAU * f * 9.2 * t);
+    }),
+    0.5,
+  );
+});
+
+// The Shadow appearing: a dark breath that swells out of nothing.
+{
+  const r = rngOf(1212);
+  const lp = lowpass(0.01);
+  write(
+    "shadow",
+    make(2.4, (t) => {
+      const e = Math.sin(Math.PI * Math.min(1, t / 2.4)) ** 1.5;
+      return e * (2.5 * lp(r() * 2 - 1) + 0.5 * Math.sin(TAU * 49 * t) + 0.3 * Math.sin(TAU * 73.4 * t));
+    }),
+    0.6,
+  );
+}
+
+// The Shadow sinking into Cain: a low swell that lands in a soft dark thump.
+write(
+  "sinkin",
+  make(2.2, (t) => {
+    const sw = Math.min(1, (t / 1.3) ** 2) * (t < 1.3 ? 1 : Math.exp(-(t - 1.3) / 0.25));
+    const hit = t > 1.3 ? Math.exp(-(t - 1.3) / 0.35) : 0;
+    const f = 70 - 25 * Math.min(1, Math.max(0, t - 1.3) / 0.4);
+    return 0.5 * sw * (Math.sin(TAU * 55 * t) + 0.5 * Math.sin(TAU * 82.4 * t)) + hit * Math.sin(TAU * f * t);
+  }),
+  0.7,
+);

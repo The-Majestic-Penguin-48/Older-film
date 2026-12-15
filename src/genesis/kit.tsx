@@ -688,7 +688,7 @@ export const TitleSounds: React.FC<{ word: string; at: number }> = ({ word, at }
           key={i}
           src={`bell${1 + Math.round((i / Math.max(1, n - 1)) * 7)}`}
           at={at + f}
-          vol={0.26}
+          vol={0.2}
         />
       ))}
       <Sfx src="gong" at={at + letters[n - 1] + 20} vol={0.35} />

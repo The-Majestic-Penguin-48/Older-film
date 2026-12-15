@@ -1,6 +1,12 @@
 import React from "react";
 import { Audio } from "@remotion/media";
-import { interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
+import {
+  interpolate,
+  Sequence,
+  staticFile,
+  useCurrentFrame,
+  useVideoConfig,
+} from "remotion";
 
 const clamp = {
   extrapolateLeft: "clamp",
@@ -15,12 +21,15 @@ const BedInner: React.FC<{
   vol: number;
   fadeIn: number;
   fadeOut: number;
-}> = ({ src, dur, vol, fadeIn, fadeOut }) => {
+  start: number;
+}> = ({ src, dur, vol, fadeIn, fadeOut, start }) => {
   const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
   return (
     <Audio
       src={staticFile(`sfx/${src}.wav`)}
       loop
+      trimBefore={start > 0 ? Math.round(start * fps) : undefined}
       volume={
         vol *
         interpolate(
@@ -34,7 +43,9 @@ const BedInner: React.FC<{
   );
 };
 
-// A looping ambient bed between two frames, with fades.
+// A looping ambient bed between two frames, with fades. `start` (seconds)
+// begins partway into the file, so a bed used twice in one film doesn't
+// open the same way twice.
 export const Bed: React.FC<{
   src: string;
   from: number;
@@ -42,7 +53,8 @@ export const Bed: React.FC<{
   vol: number;
   fadeIn?: number;
   fadeOut?: number;
-}> = ({ src, from, to, vol, fadeIn = 20, fadeOut = 20 }) => (
+  start?: number;
+}> = ({ src, from, to, vol, fadeIn = 20, fadeOut = 20, start = 0 }) => (
   <Sequence
     from={Math.round(from)}
     durationInFrames={Math.max(1, Math.round(to - from))}
@@ -55,6 +67,7 @@ export const Bed: React.FC<{
       vol={vol}
       fadeIn={fadeIn}
       fadeOut={fadeOut}
+      start={start}
     />
   </Sequence>
 );

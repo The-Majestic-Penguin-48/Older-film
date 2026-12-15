@@ -174,9 +174,9 @@ const KEEP_SHOTS: Shot[] = [
     name: "Hook",
     scene: K.door,
     sceneStart: KT.door,
-    a: 600,
-    b: 690,
-    cx: [[0, 960]],
+    a: 480,
+    b: 570,
+    cx: [[0, 1000]],
     mute: true,
   },
   {

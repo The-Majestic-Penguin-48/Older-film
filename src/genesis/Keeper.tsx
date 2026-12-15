@@ -22,6 +22,7 @@ import {
   NeonTitle,
   Person,
   PipSays,
+  pose,
   Presence,
   Scripture,
   TitleSounds,
@@ -29,7 +30,7 @@ import {
   Tube,
   Vignette,
 } from "./kit";
-import type { Pose } from "../film/Character";
+import { Character, type Pose } from "../film/Character";
 
 // ============================================================================
 // KEEPER. (Genesis 4)
@@ -199,7 +200,9 @@ const Cain: React.FC<{
   p?: Partial<Pose>;
   o?: number;
   mark?: number;
-}> = ({ x, y = GROUND, s = 0.62, p, o = 1, mark = 0 }) => (
+  /** 0..1: sin's violet creeping into his own colour */
+  taint?: number;
+}> = ({ x, y = GROUND, s = 0.62, p, o = 1, mark = 0, taint = 0 }) => (
   <g>
     <Person
       x={x}
@@ -212,6 +215,19 @@ const Cain: React.FC<{
       p={p}
       o={o}
     />
+    {taint > 0.01 ? (
+      <Person
+        x={x}
+        y={y}
+        s={s}
+        c={G.violet}
+        hair="short"
+        clothes="skins"
+        seed="cain"
+        p={p}
+        o={o * taint}
+      />
+    ) : null}
     {mark > 0 ? (
       <Mark x={x + (p?.slump ?? 0) * 12 * s} y={y + headTopY(p) * s} o={mark} />
     ) : null}
@@ -611,106 +627,82 @@ const Offerings: React.FC = () => {
 // ----------------------------------------------------------------------------
 // 3 Sin crouches at the door
 // ----------------------------------------------------------------------------
+// Sin is shown with the channel's Shadow: a solid-black copy of Cain with a
+// violet outline and pink slit eyes. It waits, crouched, at the door of his
+// house; it creeps to him; he lets it in, and his own colour darkens.
 export const DOOR = {
   v1: 40,
   v2: 200,
   eyes: 290,
-  emerge: 320,
+  out: [318, 368] as [number, number],
   v3: 420,
-  creep: [440, 600] as [number, number],
+  creep: [430, 600] as [number, number],
   glance: [470, 560] as [number, number],
-  stew: [290, 460, 620] as number[],
-  rise: [660, 740] as [number, number],
+  stand: [596, 650] as [number, number],
+  rise: [640, 712] as [number, number],
+  merge: [690, 748] as [number, number],
 };
 // Cain's house: a real house, taller than he is, with a dark doorway.
 const HOUSE = { x0: 300, x1: 780, wall: 290, peak: 440, door: 560, dw: 130, dh: 225 };
 const CAIN_DOOR_X = 1200;
 
-// Sin, crouching: a shadow beast like a big cat ready to pounce. Solid black
-// with a violet outline, one hot-pink slit eye, a twitching tail. Faces right.
-export const Beast: React.FC<{
+export const ShadowOf: React.FC<{
   x: number;
   y?: number;
   s?: number;
+  p?: Partial<Pose>;
   o?: number;
-  lift?: number; // 0 crouched -> 1 up on its legs
-  eye?: number; // 0 closed -> 1 open and glowing
-  t: number;
-}> = ({ x, y = GROUND, s = 1, o = 1, lift = 0, eye = 1, t }) => {
+}> = ({ x, y = GROUND, s = 0.72, p, o = 1 }) => {
+  const frame = useCurrentFrame();
   if (o <= 0.01) return null;
-  const L = 34 * lift;
-  const b = Math.sin(t / 11) * 3;
-  const w = Math.sin(t / 13) * 12;
-  const hum = 0.85 + 0.15 * Math.sin(t / 3.3);
-  const tail = `M -166 ${-88 - L} C -236 ${-92 - L} -252 -22 -300 ${-20 + w} Q -334 ${-22 + w} -324 ${-56 + w}`;
+  const ps = pose({ breathe: Math.sin(frame / 17) * 3, ...p });
+  const hipY = -150 * (1 - 0.42 * ps.squat);
+  const bodyY = hipY - 55 + ps.slump * 8 + ps.breathe * 0.5;
+  const hx = ps.slump * 12;
+  const hy = bodyY - 122 + ps.slump * 22 + ps.breathe;
+  // Neon hum: the outline never quite holds still.
+  const hum = 0.88 + 0.12 * Math.sin(frame / 3.1) * Math.sin(frame / 7.7);
   return (
-    <g opacity={o} transform={`translate(${x} ${y}) scale(${s})`}>
-      {/* A thick tail: violet edges round a black core */}
-      <path d={tail} stroke={G.violet} strokeWidth={28} fill="none" strokeLinecap="round" />
-      <path d={tail} stroke="#000" strokeWidth={19} fill="none" strokeLinecap="round" />
-      <Tube c={G.violet} w={4 / s} fill="#000">
-        {/* Body: high haunch, dipped back, shoulder hump, head held low */}
+    <g opacity={o * hum} transform={`translate(${x} ${y}) scale(${s})`}>
+      <Character
+        pose={ps}
+        fill="#000"
+        line={G.violet}
+        feature={G.pink}
+        eyes="slit"
+        lineWidth={6}
+        outlineOnly
+      />
+      {/* Cain's own hair line, so it reads as his shadow */}
+      <Tube c={G.violet} w={6}>
         <path
-          d={`M 232 0 L 150 0 Q 138 -22 132 ${-36 - L} Q 100 ${-36 - L} 60 ${-34 - L} L -60 ${-34 - L} Q -84 ${-30 - L} -92 0 L -166 0 Q -190 ${-40 - L} -174 ${-82 - L} Q -152 ${-130 - L - b} -100 ${-128 - L - b} Q -30 ${-106 - L - b} 40 ${-118 - L - b} Q 84 ${-160 - L} 124 ${-116 - L} Q 160 ${-80 - L} 170 ${-46 - L} Q 180 -14 232 0 Z`}
-        />
-        {/* Rounded ears */}
-        <path d={`M 162 ${-100 - L} L 168 ${-146 - L} L 194 ${-114 - L} Z`} />
-        <path d={`M 194 ${-112 - L} L 210 ${-150 - L} L 226 ${-102 - L} Z`} />
-        {/* Head: broad, with a blunt muzzle to the right */}
-        <path
-          d={`M 150 ${-70 - L} C 146 ${-120 - L} 214 ${-130 - L} 232 ${-94 - L} Q 254 ${-84 - L} 252 ${-62 - L} Q 244 ${-42 - L} 214 ${-42 - L} Q 166 ${-36 - L} 150 ${-70 - L} Z`}
+          d={`M ${hx - 90} ${hy - 20} Q ${hx - 70} ${hy - 110} ${hx} ${hy - 104} Q ${hx + 70} ${hy - 110} ${hx + 90} ${hy - 20}`}
         />
       </Tube>
-      <Tube c={G.violet} w={3 / s} o={0.75}>
-        {/* Folded front leg and the haunch */}
-        <path d={`M 118 ${-80 - L} Q 136 -36 152 0`} />
-        <path d={`M -152 ${-56 - L} Q -124 ${-104 - L} -84 ${-62 - L}`} />
-      </Tube>
-      {/* An angry brow, a hard mouth and one fang */}
-      <Tube c={G.violet} w={5 / s}>
-        <path d={`M 190 ${-108 - L} L 236 ${-90 - L}`} />
-        <path d={`M 214 ${-52 - L} L 250 ${-60 - L}`} />
-      </Tube>
-      <path d={`M 232 ${-55 - L} L 237 ${-40 - L} L 243 ${-58 - L} Z`} fill="#f3e6ff" />
-      {/* The eye: a hot-pink slit */}
-      {eye > 0.02 ? (
-        <g transform={`translate(214 ${-80 - L}) rotate(-14)`}>
-          <ellipse rx={26} ry={14} fill={G.pink} opacity={0.4 * eye * hum} />
-          <ellipse rx={13} ry={4.5 * eye} fill={G.pink} />
-          <ellipse rx={6} ry={2 * eye} fill="#fff0fa" />
-        </g>
-      ) : null}
     </g>
   );
 };
 
 const Door: React.FC = () => {
   const frame = useCurrentFrame();
-  const stew =
-    DOOR.stew.reduce(
-      (n, f) => n + interpolate(frame, [f, f + 30], [0, 1], ease),
-      0,
-    ) / DOOR.stew.length;
-  const rk = interpolate(frame, DOOR.rise, [0, 1], ease);
-  // Two eyes open in the dark doorway, then the beast crawls out and lies
-  // down across the doorstep.
   const eyesO = interpolate(
     frame,
-    [DOOR.eyes, DOOR.eyes + 14, DOOR.emerge + 10, DOOR.emerge + 30],
+    [DOOR.eyes, DOOR.eyes + 14, DOOR.out[0] + 10, DOOR.out[0] + 30],
     [0, 1, 1, 0],
     clamp,
   );
-  const outK = interpolate(frame, [DOOR.emerge, DOOR.emerge + 50], [0, 1], ease);
+  const outK = interpolate(frame, DOOR.out, [0, 1], ease);
   const creep = interpolate(frame, DOOR.creep, [0, 1], ease);
-  const bs = 0.78 + 0.3 * stew;
-  const bx =
-    lerp(HOUSE.door - 120, HOUSE.door + 10, outK) +
-    (CAIN_DOOR_X - 90 - 252 * bs - (HOUSE.door + 10)) * creep;
+  const stand = interpolate(frame, DOOR.stand, [0, 1], ease);
+  const rk = interpolate(frame, DOOR.rise, [0, 1], ease);
+  const mk = interpolate(frame, DOOR.merge, [0, 1], ease);
   const stalking = frame > DOOR.creep[0] && frame < DOOR.creep[1];
-  const by = GROUND - (stalking ? Math.abs(Math.sin(frame / 7)) * 5 : 0);
-  const glance =
-    frame > DOOR.glance[0] && frame < DOOR.glance[1] ? 1 : 0;
-  const after = frame >= DOOR.rise[0];
+  const sx =
+    lerp(HOUSE.door, CAIN_DOOR_X - 170, creep) + (170 - 0) * mk;
+  const sy = GROUND - (stalking ? Math.abs(Math.sin(frame / 8)) * 6 : 0);
+  const glance = frame > DOOR.glance[0] && frame < DOOR.glance[1];
+  const turned = frame >= DOOR.rise[0] && frame < DOOR.merge[1] - 10;
+  const after = frame >= DOOR.merge[1] - 10;
   return (
     <Stage
       vig="k3"
@@ -738,11 +730,11 @@ const Door: React.FC = () => {
           />
           <V
             from={DOOR.v3}
-            dur={200}
+            dur={170}
             text="And unto thee shall be his desire, and thou shalt rule over him."
             r="GENESIS 4:7"
           />
-          <N from={DOOR.v3 + 210} dur={146} text="God warned him. Cain chose anyway." />
+          <N from={DOOR.v3 + 196} dur={156} text="God warned him. Cain chose anyway." />
         </>
       }
     >
@@ -751,11 +743,9 @@ const Door: React.FC = () => {
         {/* Warm window light spilling from the house */}
         <circle cx={410} cy={GROUND - 170} r={90} fill={G.amber} opacity={0.1} />
         <Tube c={CAIN} w={4} fill={G.bg} o={0.85}>
-          {/* Walls and roof */}
           <path
             d={`M ${HOUSE.x0} ${GROUND} L ${HOUSE.x0} ${GROUND - HOUSE.wall} L ${HOUSE.x1} ${GROUND - HOUSE.wall} L ${HOUSE.x1} ${GROUND} M ${HOUSE.x0 - 40} ${GROUND - HOUSE.wall + 6} L ${(HOUSE.x0 + HOUSE.x1) / 2} ${GROUND - HOUSE.peak} L ${HOUSE.x1 + 40} ${GROUND - HOUSE.wall + 6}`}
           />
-          {/* Window */}
           <rect x={365} y={GROUND - 210} width={90} height={80} rx={6} />
           <path d={`M 410 ${GROUND - 210} L 410 ${GROUND - 130}`} />
         </Tube>
@@ -765,32 +755,41 @@ const Door: React.FC = () => {
             d={`M ${HOUSE.door - HOUSE.dw / 2} ${GROUND} L ${HOUSE.door - HOUSE.dw / 2} ${GROUND - HOUSE.dh + 30} Q ${HOUSE.door} ${GROUND - HOUSE.dh - 20} ${HOUSE.door + HOUSE.dw / 2} ${GROUND - HOUSE.dh + 30} L ${HOUSE.door + HOUSE.dw / 2} ${GROUND}`}
           />
         </Tube>
-        {/* Eyes in the dark doorway */}
+        {/* Two slit eyes open in the dark doorway */}
         {eyesO > 0 ? (
           <g opacity={eyesO}>
-            <ellipse cx={HOUSE.door} cy={GROUND - 120} rx={46} ry={16} fill={G.pink} opacity={0.18} />
-            <ellipse cx={HOUSE.door - 20} cy={GROUND - 120} rx={10} ry={3} fill="#ffd0ec" />
-            <ellipse cx={HOUSE.door + 20} cy={GROUND - 120} rx={10} ry={3} fill="#ffd0ec" />
+            <ellipse cx={HOUSE.door} cy={GROUND - 150} rx={50} ry={18} fill={G.pink} opacity={0.18} />
+            <path
+              d={`M ${HOUSE.door - 36} ${GROUND - 154} Q ${HOUSE.door - 22} ${GROUND - 144} ${HOUSE.door - 8} ${GROUND - 148} Z M ${HOUSE.door + 36} ${GROUND - 154} Q ${HOUSE.door + 22} ${GROUND - 144} ${HOUSE.door + 8} ${GROUND - 148} Z`}
+              fill="#ffd0ec"
+              stroke={G.pink}
+              strokeWidth={3}
+            />
           </g>
         ) : null}
-        <Beast
-          x={bx}
-          y={by}
-          s={bs}
-          o={outK}
-          lift={0.15 * creep + 0.6 * rk}
-          eye={1}
-          t={frame}
+        <ShadowOf
+          x={sx}
+          y={sy}
+          s={0.62 * lerp(1.05, 1.3, stand)}
+          o={outK * (1 - mk)}
+          p={{
+            squat: 1 - stand,
+            slump: 0.9 * (1 - stand) + 0.1,
+            brow: 1,
+            mouth: -0.6,
+            arms: stalking ? 0.45 : 0.3 * (1 - stand) + 0.55 * stand,
+          }}
         />
         <Cain
           x={CAIN_DOOR_X}
+          taint={0.7 * interpolate(frame, [DOOR.merge[0] + 20, DOOR.merge[1]], [0, 1], clamp)}
           p={{
             squat: 0.35 * (1 - rk),
             slump: 0.8 * (1 - rk) + 0.15,
             brow: 1,
             mouth: -1,
-            lookX: after ? 1 : glance ? -0.9 : 0.3,
-            lookY: after ? 0 : glance ? 0.3 : 0.8,
+            lookX: after ? 1 : turned || glance ? -0.9 : 0.3,
+            lookY: after || turned ? 0 : glance ? 0.3 : 0.8,
           }}
         />
       </Cam>
@@ -880,13 +879,6 @@ const FieldScene: React.FC = () => {
           opacity={glowO}
         />
         <LyingAbel x={ABEL_REST} o={Math.max(0, fade) * blip} />
-        <Beast
-          x={CAIN_REST - 400}
-          s={0.9}
-          lift={0.6}
-          o={interpolate(frame, [FIELD.look[0], FIELD.look[1]], [1, 0], clamp)}
-          t={frame}
-        />
         <Cain
           x={CAIN_REST}
           p={{
@@ -927,17 +919,19 @@ const FieldScene: React.FC = () => {
       <Cam s={1.2 + 0.2 * push} fx={lerp(900, 1010, push)} fy={640 + 30 * push}>
         <Ground x0={-200} x1={2200} />
         <Field x={300} />
-        <Beast
-          x={cx - 390 + 90 * arm}
-          y={GROUND + bob(5)}
-          s={0.75 + 0.25 * anger}
-          lift={0.3 + 0.7 * arm}
-          o={interpolate(frame, [0, 30], [0.85, 1], clamp)}
-          t={frame}
+        {/* Cain's Shadow: faint behind him as they walk, then it rises up
+            over him as his anger grows. */}
+        <ShadowOf
+          x={cx + 60 * arm - 60 - 40 * anger}
+          y={GROUND + bob(0)}
+          s={0.62 * lerp(1.15, 1.65, anger)}
+          o={lerp(0.4, 1, anger)}
+          p={{ brow: 1, mouth: -0.6 - 0.4 * anger, arms: 0.2 + 0.35 * anger, raiseR: arm, lookX: 1 }}
         />
         <Cain
           x={cx + 60 * arm}
           y={GROUND + bob(0)}
+          taint={0.7}
           p={{
             lookX: 0.8,
             brow: 1,
@@ -1283,108 +1277,79 @@ export const Keeper: React.FC = () => (
       })}
       <Letterbox />
 
-      {/* Beds */}
+      {/* Beds: long, non-repeating (60 s each, events at random times) */}
+      <Bed src="bed_hum" from={0} to={T.field + FIELD.cut} vol={0.06} fadeIn={20} fadeOut={2} />
+      <Bed src="bed_field" from={0} to={T.door + 40} vol={0.5} fadeIn={20} fadeOut={40} />
       <Bed
-        src="neonhum"
-        from={0}
-        to={T.field + FIELD.out}
-        vol={0.1}
-        fadeIn={20}
-        fadeOut={4}
-      />
-      <Bed
-        src="fieldday"
-        from={0}
-        to={T.door + 40}
-        vol={0.4}
-        fadeIn={20}
-        fadeOut={40}
-      />
-      <Bed
-        src="holy"
+        src="bed_holy"
         from={T.offerings + OFF.beam - 20}
         to={T.offerings + OFF.fall}
-        vol={0.35}
+        vol={0.5}
         fadeIn={30}
         fadeOut={40}
       />
       <Bed
-        src="drone"
+        src="bed_dread"
         from={T.offerings + OFF.fall}
         to={T.field + FIELD.cut}
-        vol={0.14}
+        vol={0.26}
         fadeIn={60}
-        fadeOut={20}
+        fadeOut={2}
       />
+      <Bed src="bed_dusk" from={T.door} to={T.field + 20} vol={0.45} fadeIn={40} fadeOut={20} />
       <Bed
-        src="dusk"
-        from={T.door}
-        to={T.field + 20}
-        vol={0.3}
-        fadeIn={40}
-        fadeOut={20}
-      />
-      <Bed
-        src="fieldday"
+        src="bed_field"
         from={T.field}
         to={T.field + FIELD.cut}
-        vol={0.3}
+        vol={0.42}
         fadeIn={20}
-        fadeOut={10}
+        fadeOut={2}
+        start={25}
       />
-      {/* After the light goes out: silence. Then the question. */}
+      {/* After the cut: nothing. Then only crickets, alone, into the question. */}
       <Bed
-        src="dusk"
-        from={T.question}
+        src="bed_dusk"
+        from={T.field + FIELD.out + 10}
         to={T.mercy + 30}
-        vol={0.32}
-        fadeIn={40}
-        fadeOut={30}
-      />
-      <Bed
-        src="neonhum"
-        from={T.question}
-        to={T.title}
-        vol={0.08}
+        vol={0.42}
         fadeIn={60}
         fadeOut={30}
+        start={20}
       />
+      <Bed src="bed_hum" from={T.question} to={T.title} vol={0.05} fadeIn={60} fadeOut={30} start={30} />
       <Bed
-        src="holy"
+        src="bed_holy"
         from={T.mercy + MERCY.v2 - 20}
         to={T.title + TITLE_DUR - 4}
-        vol={0.36}
+        vol={0.5}
         fadeIn={60}
         fadeOut={90}
+        start={30}
       />
 
-      {/* God's word: a shimmer only where God speaks or gives */}
-      <Sfx src="shimmer2" at={T.offerings + OFF.v3} vol={0.28} />
-      <Sfx src="shimmer1" at={T.door + DOOR.v1} vol={0.28} />
+      {/* God's word: one shimmer, for His mercy */}
       <Sfx src="shimmer3" at={T.mercy + MERCY.v2} vol={0.28} />
-      <Sfx src="shimmer4" at={T.seth + SETH.v2} vol={0.28} />
 
       {/* 1 Brothers: each son his own note */}
-      <Sfx src="pluck1" at={BRO.cain} vol={0.45} />
-      <Sfx src="pluck5" at={BRO.abel} vol={0.45} />
-      <Sfx src="tick" at={BRO.grow[0] + 30} vol={0.25} />
-      <Sfx src="grow" at={BRO.grow[0] + 120} vol={0.3} />
-      <Sfx src="bleat" at={BRO.grow[0] + 190} vol={0.45} />
-      <Sfx src="bell3" at={BRO.tags} vol={0.25} />
-      <Sfx src="bell5" at={BRO.tags + 20} vol={0.25} />
+      <Sfx src="pluck1" at={BRO.cain} vol={0.42} />
+      <Sfx src="pluck5" at={BRO.abel} vol={0.42} />
+      <Sfx src="tick" at={BRO.grow[0] + 30} vol={0.22} />
+      <Sfx src="grow" at={BRO.grow[0] + 120} vol={0.28} />
+      <Sfx src="bleat" at={BRO.grow[0] + 190} vol={0.42} />
+      <Sfx src="bell3" at={BRO.tags} vol={0.22} />
+      <Sfx src="bell5" at={BRO.tags + 20} vol={0.22} />
 
       {/* 2 Offerings */}
-      <Sfx src="pluck3" at={T.offerings + 30} vol={0.35} />
-      <Sfx src="bleat" at={T.offerings + OFF.v2 + 26} vol={0.4} />
-      <Sfx src="light" at={T.offerings + OFF.beam - 4} vol={0.5} />
-      <Sfx src="sorrow" at={T.offerings + OFF.fall} vol={0.45} />
+      <Sfx src="pluck3" at={T.offerings + 30} vol={0.32} />
+      <Sfx src="bleat" at={T.offerings + OFF.v2 + 26} vol={0.36} />
+      <Sfx src="light" at={T.offerings + OFF.beam - 4} vol={0.48} />
+      <Sfx src="sorrow" at={T.offerings + OFF.fall} vol={0.42} />
 
-      {/* 3 The door: a heartbeat that builds */}
-      {DOOR.stew.map((f, i) => (
-        <Sfx key={`h${i}`} src="heart" at={T.door + f} vol={0.4 + i * 0.1} />
-      ))}
-      <Sfx src="hiss" at={T.door + DOOR.eyes + 6} vol={0.35} />
-      <Sfx src="tension" at={T.door + DOOR.rise[0] - 40} vol={0.3} />
+      {/* 3 The door: the Shadow's breath as its eyes open; one heartbeat as
+          it creeps to him; a dark thump as it sinks into him */}
+      <Sfx src="shadow" at={T.door + DOOR.eyes - 10} vol={0.5} />
+      <Sfx src="heart" at={T.door + DOOR.creep[0]} vol={0.45} />
+      <Sfx src="sinkin" at={T.door + DOOR.merge[1] - 40} vol={0.55} />
 
       {/* 4 The field: footsteps, rising tension, a cut to black on one
           dull thud, then a single fizz as Abel's light goes out */}
@@ -1392,32 +1357,27 @@ export const Keeper: React.FC = () => (
       <Sfx src="steps" at={T.field + 110} vol={0.24} />
       <Sfx src="tension" at={T.field + FIELD.stop} vol={0.32} />
       <Sfx src="thud" at={T.field + FIELD.cut} vol={0.55} />
-      <Sfx src="blip" at={T.field + FIELD.flick} vol={0.3} />
-      <Sfx src="fizz" at={T.field + FIELD.out} vol={0.75} />
+      <Sfx src="blip" at={T.field + FIELD.flick} vol={0.26} />
+      <Sfx src="fizz" at={T.field + FIELD.out} vol={0.7} />
 
       {/* 5 The question */}
-      <Sfx src="swell" at={T.question + Q.v1 - 20} vol={0.35} />
-      <Sfx src="heart" at={T.question + Q.cry} vol={0.5} />
+      <Sfx src="swell" at={T.question + Q.v1 - 20} vol={0.32} />
+      <Sfx src="heart" at={T.question + Q.cry} vol={0.45} />
 
       {/* 6 Mercy */}
-      <Sfx src="chime" at={T.mercy + MERCY.mark} vol={0.5} />
-      <Sfx src="dawn" at={T.mercy + MERCY.look} vol={0.35} />
+      <Sfx src="chime" at={T.mercy + MERCY.mark} vol={0.45} />
+      <Sfx src="dawn" at={T.mercy + MERCY.look} vol={0.32} />
 
-      {/* 7 Seth: a baby, then homes light up across the land, climbing a bell scale */}
-      <Sfx src="tick" at={T.seth + 10} vol={0.3} />
-      <Sfx src="pluck5" at={T.seth + SETH.baby} vol={0.35} />
-      {[...HOMES]
-        .sort((p, q) => p.at - q.at)
-        .map((h, i) => (
-        <Sfx
-          key={`hm${i}`}
-          src={`bell${Math.min(8, i + 1)}`}
-          at={T.seth + Math.floor(h.at)}
-          vol={0.22}
-        />
-      ))}
-      <Sfx src="bloom" at={T.seth + SETH.v2 + 60} vol={0.4} />
-      <Sfx src="swell" at={T.title - 70} vol={0.3} />
+      {/* 7 Seth: a baby, then homes light up across the land with one
+          rising harp */}
+      <Sfx src="pluck6" at={T.seth + SETH.baby} vol={0.32} />
+      <Sfx
+        src="harp"
+        at={T.seth + Math.floor(Math.min(...HOMES.map((h) => h.at)))}
+        vol={0.36}
+      />
+      <Sfx src="bloom" at={T.seth + SETH.v2 + 60} vol={0.38} />
+      <Sfx src="swell" at={T.title - 70} vol={0.28} />
 
       {/* Title */}
       <TitleSounds word="KEEPER." at={T.title} />
