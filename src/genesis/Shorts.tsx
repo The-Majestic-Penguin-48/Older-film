@@ -145,11 +145,11 @@ const WAY_SHOTS: Shot[] = [
     cx: [[0, 1000]],
   },
   {
-    name: "The seed",
+    name: "The promise",
     scene: W.promise,
     sceneStart: WT.promise,
-    a: 250,
-    b: 470,
+    a: 240,
+    b: 530,
     cx: [[0, 1060]],
   },
 ];

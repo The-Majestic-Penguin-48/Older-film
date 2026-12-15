@@ -168,19 +168,35 @@ export const Lion: React.FC<C> = (p) => {
 // wedge-shaped head with an amber slit eye. Head at (0, 0) facing +x; the
 // body trails off to -x in slow S-curves.
 export const Serpent: React.FC<
-  C & { len?: number; head?: { x: number; y: number }; tongue?: number }
+  C & {
+    len?: number;
+    head?: { x: number; y: number };
+    tongue?: number;
+    /** Lying on a surface this far below the head (local units): the body
+     * rests on it with its belly, and only the neck lifts. */
+    ground?: number;
+  }
 > = (p) => {
   const t = p.t ?? 0;
   const len = p.len ?? 360;
   const N = 64;
+  const width = (u: number) => 3 + 23 * Math.pow(Math.min(1, u / 0.85), 0.7) * (u > 0.9 ? 1 - (u - 0.9) * 1.6 : 1);
   const pt = (u: number) => {
     // u: 0 tail .. 1 neck. Curves calm down near the neck so the head is steady.
+    if (p.ground !== undefined) {
+      const r = Math.min(1, Math.max(0, (u - 0.58) / 0.42));
+      const rise = r * r * (3 - 2 * r);
+      const bump = Math.max(0, Math.sin(u * 11 + t / 9)) * 3.5 * (1 - rise);
+      return {
+        x: -len * (1 - u) - 4,
+        y: (p.ground - width(u) / 2 - bump) * (1 - rise),
+      };
+    }
     const calm = 1 - Math.pow(u, 6);
     const x = -len * (1 - u) - 4;
     const y = Math.sin(u * 7.5 + t / 11) * 17 * calm * (0.55 + 0.45 * (1 - u));
     return { x, y };
   };
-  const width = (u: number) => 3 + 23 * Math.pow(Math.min(1, u / 0.85), 0.7) * (u > 0.9 ? 1 - (u - 0.9) * 1.6 : 1);
   const L: string[] = [];
   const R: string[] = [];
   const belly: string[] = [];

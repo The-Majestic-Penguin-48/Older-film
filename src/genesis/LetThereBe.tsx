@@ -572,7 +572,7 @@ const Day5: React.FC = () => {
           <Bird
             key={i}
             x={x}
-            y={340 + random(`by${i}`) * 240}
+            y={390 + random(`by${i}`) * 110}
             s={0.6 + random(`bs${i}`) * 0.4}
             c={i % 2 ? G.gold : "#ffffff"}
             t={frame + i * 9}
@@ -849,7 +849,7 @@ const EdenWorld: React.FC<{ dim?: number }> = ({ dim = 0 }) => {
       <Person x={540} y={ground(540)} s={0.56} c={G.adam} hair="short" beard seed="adam" p={{ arms: 0.18, mouth: 1, lookX: 0.6 }} />
       <Person x={650} y={ground(650)} s={0.56} c={G.eve} hair="long" seed="eve" p={{ arms: 0.18, mouth: 1, lookX: -0.6 }} />
       {new Array(3).fill(0).map((_, i) => (
-        <Bird key={i} x={((random(`eb${i}`) * 1900 + frame * (1.6 + i * 0.3)) % 2200) - 140} y={220 + i * 90} s={0.5} c={i % 2 ? G.gold : "#fff"} t={frame + i * 9} />
+        <Bird key={i} x={((random(`eb${i}`) * 1900 + frame * (1.6 + i * 0.3)) % 2200) - 140} y={410 - i * 30} s={0.45} c={i % 2 ? G.gold : "#fff"} t={frame + i * 9} />
       ))}
       
     </g>
@@ -1020,7 +1020,8 @@ export const LetThereBe: React.FC = () => (
       {TREES3.map((_, i) => (
         <Sfx key={`t${i}`} src={`pluck${i + 1}`} at={T.day3 + DAY3.trees + i * 18} vol={0.4} />
       ))}
-      <Sfx src="harp" at={T.day3 + DAY3.v3 + 30} vol={0.32} />
+      <Sfx src="bell3" at={T.day3 + DAY3.v3 + 30} vol={0.22} />
+      <Sfx src="bell5" at={T.day3 + DAY3.v3 + 30} vol={0.2} />
 
       {/* 5 Day 4: sun, moon, stars */}
       <Sfx src="dawn" at={T.day4 + DAY4.sun - 20} vol={0.4} />
@@ -1042,13 +1043,14 @@ export const LetThereBe: React.FC = () => (
       {/* 8 Adam */}
       <Sfx src="sparkle" at={T.adam + ADAM.dust + 10} vol={0.25} />
       <Sfx src="breath" at={T.adam + ADAM.breath - 6} vol={0.75} />
-      <Sfx src="birth" at={T.adam + ADAM.alive} vol={0.35} />
-      <Sfx src="hope" at={T.adam + ADAM.open} vol={0.45} />
+      <Sfx src="bloom" at={T.adam + ADAM.alive - 6} vol={0.4} />
+      <Sfx src="bell6" at={T.adam + ADAM.open} vol={0.25} />
 
       {/* 9 Eve */}
       <Sfx src="bell2" at={T.eve + EVE.orb[0]} vol={0.22} />
       <Sfx src="breath" at={T.eve + EVE.alive - 50} vol={0.5} />
-      <Sfx src="harp" at={T.eve + EVE.alive + 6} vol={0.35} />
+      <Sfx src="bell4" at={T.eve + EVE.alive + 6} vol={0.22} />
+      <Sfx src="bell6" at={T.eve + EVE.alive + 6} vol={0.2} />
 
       {/* 10-11 Eden and rest */}
       <Sfx src="bell3" at={T.eden + EDEN.tags} vol={0.25} />

@@ -1168,7 +1168,7 @@ export const Keeper: React.FC = () => (
 
       {/* 7 Seth: a baby, then homes light up across the land, climbing a bell scale */}
       <Sfx src="tick" at={T.seth + 10} vol={0.3} />
-      <Sfx src="birth" at={T.seth + SETH.baby} vol={0.35} />
+      <Sfx src="pluck5" at={T.seth + SETH.baby} vol={0.35} />
       {HOMES.filter((_, i) => i % 3 === 0)
         .sort((p, q) => p.at - q.at)
         .map((h, i) => (
@@ -1179,7 +1179,7 @@ export const Keeper: React.FC = () => (
           vol={0.26}
         />
       ))}
-      <Sfx src="hope" at={T.seth + SETH.v2 + 60} vol={0.5} />
+      <Sfx src="bloom" at={T.seth + SETH.v2 + 60} vol={0.4} />
       <Sfx src="swell" at={T.title - 70} vol={0.3} />
 
       {/* Title */}

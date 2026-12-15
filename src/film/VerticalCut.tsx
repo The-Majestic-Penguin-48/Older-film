@@ -421,7 +421,7 @@ export const VerticalCut: React.FC<{
           <Sfx src="bell5" at={34} vol={0.3} />
           <Sfx src="stars" at={50} vol={0.3} />
           <Sfx src="whoosh" at={60} vol={0.25} />
-          <Sfx src="harp" at={66} vol={0.35} />
+          <Sfx src="bloom" at={62} vol={0.35} />
         </Sequence>
       </AbsoluteFill>
     </LookContext.Provider>

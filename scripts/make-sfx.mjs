@@ -367,16 +367,15 @@ write(
 // harmonics weighted around the formants of an open "ah" (~700 Hz, ~1150 Hz),
 // with slow vibrato and a little detune between voices.
 {
-  const voices = [146.83, 220.0, 293.66, 369.99, 440.0]; // D3 A3 D4 F#4 A4
+  const voices = [146.83, 220.25, 293.66, 367.08, 440.49]; // D3 A3 D4 F#4 A4, tuned pure so nothing beats
   const formant = (f) => Math.exp(-(((f - 720) / 260) ** 2)) + 0.6 * Math.exp(-(((f - 1150) / 320) ** 2)) + 0.25 * Math.exp(-(((f - 2600) / 500) ** 2));
   write(
     "holy",
     loopify(12, (t) => {
       let s = 0;
       voices.forEach((f0, vi) => {
-        for (const det of [-0.35, 0.35]) {
-          const vib = 1 + 0.004 * Math.sin(TAU * (4.6 + vi * 0.3) * t + vi);
-          const f = (f0 + det) * vib;
+        for (const det of [0]) {
+          const f = f0 + det;
           for (let k = 1; k <= 10; k++) {
             const fk = f * k;
             if (fk > 4000) break;
@@ -384,7 +383,7 @@ write(
           }
         }
       });
-      return s * (0.8 + 0.2 * Math.sin(TAU * 0.08 * t));
+      return s * (0.9 + 0.1 * Math.sin(TAU * 0.05 * t));
     }, 1.0),
     0.42,
   );
@@ -415,7 +414,7 @@ write(
       const e = rise * Math.exp(-Math.max(0, t - 0.25) / 2.2);
       let s = 0;
       for (const f of [73.42, 146.83, 220, 293.66, 369.99, 440, 587.33, 880]) {
-        s += Math.sin(TAU * f * t) + 0.5 * Math.sin(TAU * f * 1.003 * t);
+        s += 1.5 * Math.sin(TAU * f * t);
       }
       return e * (0.5 * s + 6 * lp(noise()) * Math.exp(-t / 0.8));
     }),
@@ -588,7 +587,7 @@ write(
   make(5, (t) => {
     const e = Math.min(1, t / 1.5) * Math.min(1, (5 - t) / 2);
     let s = 0;
-    for (const f of [110, 130.81, 164.81, 220]) s += Math.sin(TAU * f * t) + 0.4 * Math.sin(TAU * f * 1.004 * t);
+    for (const f of [110, 130.81, 164.81, 220]) s += 1.4 * Math.sin(TAU * f * t);
     return e * s;
   }),
   0.45,
@@ -806,7 +805,7 @@ write(
   make(4.0, (t) => {
     const e = Math.sin(Math.PI * Math.min(1, t / 4.0)) ** 2;
     let s = 0;
-    [146.83, 220, 277.18, 329.63, 440].forEach((f, i) => (s += Math.sin(TAU * f * t + i) + 0.3 * Math.sin(TAU * f * 1.005 * t)));
+    [146.83, 220, 277.18, 329.63, 440].forEach((f, i) => (s += 1.3 * Math.sin(TAU * f * t + i)));
     return e * s;
   }),
   0.45,
@@ -866,6 +865,33 @@ write(
       let s = 0;
       [110, 116.54, 164.81, 220].forEach((f) => (s += Math.sin(TAU * f * t)));
       return e * (0.5 * s + 3 * lp(noise()));
+    }),
+    0.6,
+  );
+}
+
+// Bloom: one warm chord that rises and settles. A single sound, no run of
+// notes and no wobble (for a life given, a gift, a moment of grace).
+write(
+  "bloom",
+  make(4.0, (t) => {
+    const e = Math.min(1, (t / 0.5) ** 2) * Math.exp(-Math.max(0, t - 0.5) / 1.3);
+    let s = 0;
+    [[146.83, 1], [220.25, 0.8], [293.66, 0.7], [367.08, 0.5], [440.49, 0.4], [587.33, 0.25]].forEach(([f, a]) => (s += a * (Math.sin(TAU * f * t) + 0.2 * Math.sin(TAU * 2 * f * t))));
+    return e * s;
+  }),
+  0.5,
+);
+
+// Cloth: a soft wrap of fabric (coats of skins being put on).
+{
+  const lp = lowpass(0.15);
+  write(
+    "cloth",
+    make(1.2, (t) => {
+      const a = Math.exp(-(((t - 0.25) / 0.12) ** 2));
+      const b = 0.7 * Math.exp(-(((t - 0.7) / 0.15) ** 2));
+      return (a + b) * lp(noise());
     }),
     0.6,
   );

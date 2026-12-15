@@ -177,14 +177,78 @@ const OUT = -100; // a light that is already out
 const die = (frame: number, at: number | null | undefined, seed: string) =>
   at === null || at === undefined ? 1 : fizzOff(frame, at, seed);
 
-const thornsPath = (k: number) => {
-  const pts: string[] = [];
-  for (let x = -40, i = 0; x <= 1960; x += 18, i++) {
-    const spike = i % 2 ? -(18 + random(`th${i}`) * 34) * k : 0;
-    pts.push(`${x === -40 ? "M" : "L"} ${x} ${GROUND + spike}`);
+// Thorns and thistles (Genesis 3:18): bramble clumps that grow up from the
+// ground between the trees, never under anyone's feet.
+const THORN_XS = [30, 205, 420, 630, 1610, 1765, 1905];
+const Bramble: React.FC<{ x: number; k: number; seed: string; c?: string }> = ({
+  x,
+  k,
+  seed,
+  c = G.skin,
+}) => {
+  if (k <= 0.001) return null;
+  const stems = 4;
+  const lines: string[] = [];
+  const buds: { x: number; y: number }[] = [];
+  for (let j = 0; j < stems; j++) {
+    const a = -0.85 + (j / (stems - 1)) * 1.7 + (random(`${seed}a${j}`) - 0.5) * 0.3;
+    const h = (52 + random(`${seed}h${j}`) * 46) * k;
+    const ex = Math.sin(a) * h * 0.9;
+    const ey = -Math.cos(a) * h;
+    const cx = ex * 0.15;
+    const cy = ey * 0.75;
+    lines.push(`M 0 0 Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`);
+    // Thorns: short spikes on alternating sides along the stem.
+    for (const [n, tt] of [0.32, 0.55, 0.78].entries()) {
+      const px = 2 * (1 - tt) * tt * cx + tt * tt * ex;
+      const py = 2 * (1 - tt) * tt * cy + tt * tt * ey;
+      const dx = 2 * (1 - tt) * cx + 2 * tt * (ex - cx);
+      const dy = 2 * (1 - tt) * cy + 2 * tt * (ey - cy);
+      const m = Math.hypot(dx, dy) || 1;
+      const side = (n + j) % 2 ? 1 : -1;
+      const sx = (-dy / m) * side * 11 + (dx / m) * 6;
+      const sy = (dx / m) * side * 11 + (dy / m) * 6;
+      lines.push(`M ${px.toFixed(1)} ${py.toFixed(1)} l ${sx.toFixed(1)} ${sy.toFixed(1)}`);
+    }
+    if (j === 1 || j === 2) buds.push({ x: ex, y: ey });
   }
-  return pts.join(" ");
+  return (
+    <g transform={`translate(${x} ${GROUND})`}>
+      <Tube c={c} w={4}>
+        {lines.map((d, i) => (
+          <path key={i} d={d} />
+        ))}
+      </Tube>
+      {/* Thistle heads */}
+      <Tube c={G.pink} w={3} o={0.8 * Math.max(0, k * 2 - 1)}>
+        {buds.map((q, i) => (
+          <path
+            key={i}
+            d={`M ${q.x - 7} ${q.y - 10} L ${q.x} ${q.y} L ${q.x + 7} ${q.y - 10} M ${q.x} ${q.y} L ${q.x} ${q.y - 13}`}
+          />
+        ))}
+      </Tube>
+    </g>
+  );
 };
+const Thorns: React.FC<{ k: number; xs?: number[]; c?: string }> = ({
+  k,
+  xs = THORN_XS,
+  c,
+}) => (
+  <g>
+    {xs.map((x, i) => (
+      <Bramble
+        key={x}
+        x={x}
+        // They come up one after another, not all at once.
+        k={Math.min(1, Math.max(0, k * 1.6 - (i / xs.length) * 0.6))}
+        seed={`br${i}`}
+        c={c}
+      />
+    ))}
+  </g>
+);
 
 const Garden: React.FC<{
   dark?: Dark;
@@ -192,16 +256,26 @@ const Garden: React.FC<{
   groundC?: string;
   fruitGlow?: number;
   showFruit?: boolean;
+  /** Birds fly in a narrow band below the verses and above the trees. */
+  birds?: boolean;
+  birdY?: number;
   children?: React.ReactNode; // drawn behind the bush layer, in front of trees
   front?: React.ReactNode;
+  /** Drawn behind the tree of knowledge (inside its crown). */
+  behind?: React.ReactNode;
+  thornXs?: number[];
 }> = ({
   dark = {},
   thorns = 0,
   groundC = G.green,
   fruitGlow = 0,
   showFruit = true,
+  birds = true,
+  birdY = 430,
   children,
   front,
+  behind,
+  thornXs,
 }) => {
   const frame = useCurrentFrame();
   const river: string[] = [];
@@ -213,15 +287,15 @@ const Garden: React.FC<{
   const fr = 11 + fruitGlow * 5;
   return (
     <g>
-      <g opacity={die(frame, dark.birds, "birds")}>
+      <g opacity={birds ? die(frame, dark.birds, "birds") : 0}>
         {[0, 1, 2].map((i) => (
           <Bird
             key={i}
             x={
               ((random(`wb${i}`) * 1900 + frame * (1.6 + i * 0.3)) % 2200) - 140
             }
-            y={230 + i * 80}
-            s={0.5}
+            y={birdY - i * 28}
+            s={0.42}
             c={i % 2 ? G.gold : "#fff"}
             t={frame + i * 9}
           />
@@ -247,6 +321,7 @@ const Garden: React.FC<{
         seed="life"
         o={die(frame, dark.life, "life")}
       />
+      {behind}
       <Tree
         x={KNOW_X}
         y={GROUND + 4}
@@ -281,19 +356,14 @@ const Garden: React.FC<{
         <Sheep x={1420} y={GROUND} s={0.7} t={frame} />
         <Rabbit x={1340} y={GROUND} s={0.8} t={frame} />
       </g>
-      {children}
       <g opacity={gO}>
         <Tube c={groundC} w={5}>
-          <path
-            d={
-              thorns > 0
-                ? thornsPath(thorns)
-                : `M -40 ${GROUND} L 1960 ${GROUND}`
-            }
-          />
+          <path d={`M -40 ${GROUND} L 1960 ${GROUND}`} />
         </Tube>
         <rect x={-40} y={GROUND + 3} width={2000} height={300} fill={G.bg} />
+        <Thorns k={thorns} xs={thornXs} />
       </g>
+      {children}
       <g opacity={die(frame, dark.river, "river")}>
         <Tube c={G.cyan} w={4} o={0.8}>
           <path d={river.join(" ")} />
@@ -365,11 +435,7 @@ const step = (frame: number, moving: boolean) =>
 // ----------------------------------------------------------------------------
 const Bright: React.FC = () => {
   const frame = useCurrentFrame();
-  // A golden bird loops between Adam and Eve, who reach up to it.
-  const a = frame / 34;
-  const px = 880 + Math.cos(a) * 170;
-  const py = 560 + Math.sin(a * 2) * 70;
-  const lift = (x: number) => clamp01(1 - Math.abs(px - x) / 220);
+  const sway = Math.sin(frame / 30);
   return (
     <Stage
       vig="v1"
@@ -385,36 +451,27 @@ const Bright: React.FC = () => {
         <Adam
           x={760}
           p={{
-            arms: 0.15 + 0.5 * lift(760),
+            arms: 0.18 + 0.05 * sway,
             mouth: 1,
-            lookX: px > 760 ? 0.7 : -0.7,
-            lookY: -0.6,
+            lookX: 0.8,
+            lookY: -0.1,
             brow: -0.2,
           }}
         />
         <Eve
           x={1000}
           p={{
-            arms: 0.15 + 0.5 * lift(1000),
+            arms: 0.18 - 0.05 * sway,
             mouth: 1,
-            lookX: px > 1000 ? 0.7 : -0.7,
-            lookY: -0.6,
+            lookX: -0.8,
+            lookY: -0.1,
             brow: -0.2,
           }}
         />
       </Garden>
-      <Bird
-        x={px}
-        y={py}
-        s={0.85}
-        c={G.gold}
-        t={frame}
-        flip={Math.sin(a) > 0}
-      />
     </Stage>
   );
 };
-const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
 // ----------------------------------------------------------------------------
 // 2 The rule
@@ -452,7 +509,7 @@ const Rule: React.FC = () => {
       <g
         transform={`translate(${KNOW_X} 760) scale(${z}) translate(${-KNOW_X} -760)`}
       >
-        <Garden>
+        <Garden birdY={760 + (430 - 760) / z}>
           <Adam x={820} p={{ mouth: 0.6, lookX: 0.9, lookY: -0.3 }} />
           <Eve x={950} p={{ mouth: 0.6, lookX: 0.9, lookY: -0.3 }} />
         </Garden>
@@ -481,11 +538,13 @@ export const SERP = {
   shake: [180, 330] as [number, number],
 };
 const EVE_S = 880; // where Eve stands, listening
+const BRANCH_Y = 712;
 const Serp: React.FC = () => {
   const frame = useCurrentFrame();
   const k = interpolate(frame, SERP.emerge, [0, 1], ease);
-  const hx = 1290 - (1290 - 1025) * k;
-  const hy = 668 + 8 * k + Math.sin(frame / 14) * 3;
+  // It slides out of the crown along the branch; only the neck sways.
+  const hx = 1290 - (1290 - 1035) * k;
+  const hy = BRANCH_Y - 40 * 1.1 + Math.sin(frame / 14) * 3;
   const tongue =
     frame > SERP.emerge[1]
       ? Math.max(0, Math.sin(frame / 4)) * (Math.sin(frame / 37) > 0.2 ? 1 : 0)
@@ -542,26 +601,35 @@ const Serp: React.FC = () => {
       <Cam s={1.45} fx={1000} fy={632}>
         <defs>
           <clipPath id="serpClip">
-            <rect x={0} y={0} width={1350} height={1080} />
+            <rect x={0} y={0} width={1240} height={1080} />
           </clipPath>
         </defs>
-        <Garden fruitGlow={glow}>
-          {/* The serpent lies along a branch, half inside the crown. */}
-          <Tube c={G.skin} w={6}>
-            <path d="M 1236 720 C 1150 694 1060 690 960 698" />
-            <path d="M 1040 692 Q 1012 668 1000 650" />
-          </Tube>
-          <g clipPath="url(#serpClip)">
-            <Serpent
-              x={hx}
-              y={hy}
-              s={1.1}
-              len={300}
-              t={frame}
-              flip
-              tongue={tongue}
-            />
-          </g>
+        <Garden
+          fruitGlow={glow}
+          birds={false}
+          behind={
+            <>
+              {/* A low branch of the tree; the serpent lies along it, its
+                  tail hidden in the crown. */}
+              <Tube c={G.skin} w={6}>
+                <path d={`M 1300 ${BRANCH_Y + 4} C 1180 ${BRANCH_Y + 6} 1070 ${BRANCH_Y + 5} 975 ${BRANCH_Y + 1}`} />
+                <path d={`M 1050 ${BRANCH_Y + 5} Q 1030 ${BRANCH_Y + 22} 1022 ${BRANCH_Y + 40}`} />
+              </Tube>
+              <g clipPath="url(#serpClip)">
+                <Serpent
+                  x={hx}
+                  y={hy}
+                  s={1.1}
+                  len={300}
+                  t={frame}
+                  flip
+                  ground={40 + Math.sin(frame / 14) * -3 / 1.1}
+                  tongue={tongue}
+                />
+              </g>
+            </>
+          }
+        >
           <Adam x={750} p={{ mouth: 0.3, lookX: 0.8, brow: -0.2 }} />
           <Eve
             x={EVE_S + evePull}
@@ -692,6 +760,7 @@ const Bite: React.FC = () => {
         <Garden
           dark={{ back: [null, BITE.die2, BITE.die1, null, BITE.die3] }}
           showFruit={false}
+          birdY={(430 - 540) / lerp(1.45, 1, pull) + lerp(632, 540, pull)}
         >
           <Adam
             x={A_X}
@@ -853,6 +922,7 @@ const Where: React.FC = () => {
     >
       <Cam s={1.25} fx={960} fy={600}>
         <Garden
+          birdY={480}
           dark={{ back: [OUT, OUT, OUT, OUT, OUT], animals: OUT, birds: OUT }}
           showFruit={false}
           front={
@@ -908,7 +978,7 @@ export const COST = {
 };
 const CA = 740;
 const CE = 920;
-const SERP_G = { x: 1150, y: GROUND - 6 };
+const SERP_G = { x: 1150, y: GROUND - 44 * 1.3 };
 const Blame: React.FC<{
   x1: number;
   x2: number;
@@ -1005,6 +1075,7 @@ const Cost: React.FC = () => {
             y={SERP_G.y}
             s={1.3}
             len={200}
+            ground={44}
             t={frame}
             flip
             tongue={Math.max(0, Math.sin(frame / 4))}
@@ -1058,31 +1129,41 @@ const Cost: React.FC = () => {
 // ----------------------------------------------------------------------------
 export const PROM = {
   v: 30,
-  fall: [250, 330] as [number, number],
-  recoil: 150,
-  n: 380,
-  tag: 420,
+  /** Her descendants light up one after another... */
+  gens: [250, 272, 294, 316, 338],
+  /** ...until one child of hers shines: the promised Rescuer. */
+  child: 376,
+  recoil: 388,
+  n: 410,
+  tag: 440,
 };
-const SEED = { x: 1080, y: GROUND - 6 };
+const EVE_X = 820;
+const LINE = [
+  { x: 935, s: 0.3, c: G.adam },
+  { x: 1015, s: 0.28, c: G.eve },
+  { x: 1090, s: 0.3, c: G.adam },
+  { x: 1160, s: 0.27, c: G.eve },
+  { x: 1228, s: 0.29, c: G.adam },
+];
+const CHILD = { x: 1320, s: 0.34 };
+const headTop = (s: number) => GROUND - 345 * s;
 const Promise_: React.FC = () => {
   const frame = useCurrentFrame();
-  const fk = interpolate(frame, PROM.fall, [0, 1], {
-    ...clamp,
-    easing: (t) => t * t,
-  });
-  const landed = frame >= PROM.fall[1];
-  const sy = -40 + (SEED.y - -40) * fk;
-  const pulse = landed ? 0.75 + 0.25 * Math.sin((frame - PROM.fall[1]) / 9) : 1;
-  const bloom = landed
-    ? interpolate(frame, [PROM.fall[1], PROM.fall[1] + 30], [1, 0], clamp)
-    : 0;
+  const childOn = flickerOn(frame, PROM.child, "child");
+  const pulse = 0.85 + 0.15 * Math.sin((frame - PROM.child) / 9);
   const recoil = interpolate(
     frame,
     [PROM.recoil, PROM.recoil + 8, PROM.recoil + 40],
-    [0, 1, 0.6],
+    [0, 1, 0.75],
     clamp,
   );
-  const seedLight = landed ? 1 : 0;
+  const looking = frame >= PROM.gens[0] + 10;
+  const arcs = [
+    { x: EVE_X, y: headTop(0.62) },
+    ...LINE.map((g) => ({ x: g.x, y: headTop(g.s) })),
+    { x: CHILD.x, y: headTop(CHILD.s) },
+  ];
+  const arcAt = [...PROM.gens, PROM.child];
   return (
     <Stage
       vig="v7"
@@ -1092,25 +1173,30 @@ const Promise_: React.FC = () => {
             id="p7"
             o={interpolate(
               frame,
-              [0, 60, 240, 300],
-              [0, 0.25, 0.25, 0.4],
+              [0, 60, 240, PROM.child, PROM.child + 30],
+              [0, 0.25, 0.25, 0.25, 0.42],
               clamp,
             )}
             rays={false}
           />
-          {seedLight ? (
-            <g>
+          {childOn > 0 ? (
+            <g opacity={childOn}>
               <defs>
-                <radialGradient id="seedGlow">
+                <radialGradient id="childGlow">
                   <stop
                     offset="0%"
                     stopColor={G.gold}
-                    stopOpacity={0.5 * pulse}
+                    stopOpacity={0.55 * pulse}
                   />
                   <stop offset="100%" stopColor={G.glory} stopOpacity={0} />
                 </radialGradient>
               </defs>
-              <circle cx={SEED.x} cy={SEED.y} r={320} fill="url(#seedGlow)" />
+              <circle
+                cx={CHILD.x}
+                cy={GROUND - 110}
+                r={300}
+                fill="url(#childGlow)"
+              />
             </g>
           ) : null}
         </>
@@ -1123,7 +1209,7 @@ const Promise_: React.FC = () => {
             text="and between thy seed and her seed; it shall bruise thy head, and thou shalt bruise his heel."
             r="GENESIS 3:15"
           />
-          <N from={PROM.n} dur={200} text="God’s first promise: a Rescuer would come." />
+          <N from={PROM.n} dur={170} text="Her child would one day crush the serpent." />
         </>
       }
     >
@@ -1136,79 +1222,118 @@ const Promise_: React.FC = () => {
           river: OUT,
         }}
         thorns={1}
+        thornXs={[30, 205, 420, 1900]}
         groundC={G.skin}
         showFruit={false}
       >
         <Serpent
-          x={1450 + recoil * 60}
-          y={GROUND - 6}
+          x={1490 + recoil * 80}
+          y={GROUND - 44 * 1.3}
           s={1.3}
           len={200}
+          ground={44}
           t={frame}
           flip
           tongue={recoil > 0.2 ? 0 : Math.max(0, Math.sin(frame / 4))}
           o={interpolate(
             frame,
-            [PROM.fall[1], PROM.fall[1] + 60],
-            [1, 0.4],
+            [PROM.recoil, PROM.recoil + 40],
+            [1, 0.45],
             clamp,
           )}
         />
         <Adam
-          x={760}
+          x={EVE_X - 120}
           clothes="leaves"
           p={{
             slump: 0.5,
-            brow: -0.6,
-            mouth: -0.2,
-            lookX: landed ? 1 : 0.3,
-            lookY: landed ? 0.4 : -0.5,
+            brow: looking ? -0.2 : -0.6,
+            mouth: looking ? 0 : -0.2,
+            lookX: looking ? 1 : 0.3,
+            lookY: looking ? 0.1 : -0.5,
           }}
           o={0.7}
         />
         <Eve
-          x={880}
+          x={EVE_X}
           clothes="leaves"
           p={{
-            slump: 0.5,
-            brow: -0.6,
-            mouth: -0.2,
-            lookX: landed ? 1 : 0.3,
-            lookY: landed ? 0.4 : -0.5,
+            slump: looking ? 0.3 : 0.5,
+            brow: looking ? -0.2 : -0.6,
+            mouth: looking ? 0.1 : -0.2,
+            lookX: looking ? 1 : 0.3,
+            lookY: looking ? 0.2 : -0.5,
           }}
-          o={0.7}
+          o={0.75}
+        />
+        {/* Her descendants: dashed, because they are not born yet. */}
+        {LINE.map((g, i) => {
+          const on = flickerOn(frame, PROM.gens[i], `gen${i}`);
+          return (
+            <Person
+              key={i}
+              x={g.x}
+              y={GROUND}
+              s={g.s}
+              c={g.c}
+              w={7}
+              dash="14 12"
+              seed={`gen${i}`}
+              p={{ lookX: 1, mouth: 0.2 }}
+              o={on * 0.6}
+            />
+          );
+        })}
+        <Person
+          x={CHILD.x}
+          y={GROUND}
+          s={CHILD.s}
+          c={G.gold}
+          w={20}
+          seed="child"
+          p={{ lookX: 1, mouth: 0.4, brow: 0.3, arms: 0.1 }}
+          o={childOn * 0.45}
+        />
+        <Person
+          x={CHILD.x}
+          y={GROUND}
+          s={CHILD.s}
+          c="#fffbe8"
+          w={8}
+          seed="child"
+          p={{ lookX: 1, mouth: 0.4, brow: 0.3, arms: 0.1 }}
+          o={childOn}
         />
       </Garden>
-      {/* The seed falls, lands, and keeps glowing. */}
-      {frame >= PROM.fall[0] ? (
-        <g>
-          {!landed ? (
-            <Tube c={G.gold} w={3} o={0.6}>
-              <line x1={SEED.x} y1={sy - 120} x2={SEED.x} y2={sy - 10} />
-            </Tube>
-          ) : null}
-          <circle
-            cx={SEED.x}
-            cy={sy}
-            r={9 * pulse + bloom * 14}
-            fill="#fffbe8"
-          />
-          <circle
-            cx={SEED.x}
-            cy={sy}
-            r={20 + bloom * 50}
-            fill={G.gold}
-            opacity={0.35 * pulse}
-          />
-        </g>
-      ) : null}
+      {/* A gold thread from Eve through each generation to the child. */}
+      <Tube c={G.gold} w={3} o={0.55}>
+        {arcs.slice(1).map((to, i) => {
+          const from = arcs[i];
+          const k = interpolate(
+            frame,
+            [arcAt[i] - 14, arcAt[i]],
+            [0, 1],
+            clamp,
+          );
+          if (k <= 0) return null;
+          const len = 200;
+          return (
+            <path
+              key={i}
+              d={`M ${from.x} ${from.y - 16} Q ${(from.x + to.x) / 2} ${Math.min(from.y, to.y) - 60} ${to.x} ${to.y - 16}`}
+              pathLength={len}
+              strokeDasharray={`${len * k} ${len}`}
+            />
+          );
+        })}
+      </Tube>
       <Tag
-        x={SEED.x}
-        y={SEED.y - 16}
-        dx={120}
-        dy={-140}
-        text="A SEED"
-        sub="Genesis 3:15"
+        x={CHILD.x}
+        y={headTop(CHILD.s) - 20}
+        dx={110}
+        dy={-110}
+        text="THE RESCUER"
+        sub="her child · Genesis 3:15"
         c={G.gold}
         size={28}
         o={interpolate(
@@ -1218,7 +1343,6 @@ const Promise_: React.FC = () => {
           clamp,
         )}
       />
-      
     </Stage>
   );
 };
@@ -1248,15 +1372,6 @@ const Grace: React.FC = () => {
       under={
         <>
           <Presence id="p8" o={pres} />
-          <g>
-            <defs>
-              <radialGradient id="seedGlow8">
-                <stop offset="0%" stopColor={G.gold} stopOpacity={0.4} />
-                <stop offset="100%" stopColor={G.glory} stopOpacity={0} />
-              </radialGradient>
-            </defs>
-            <circle cx={1500} cy={GROUND} r={200} fill="url(#seedGlow8)" />
-          </g>
         </>
       }
       over={
@@ -1272,14 +1387,9 @@ const Grace: React.FC = () => {
       }
     >
       <Tube c={G.skin} w={5}>
-        <path d={thornsPath(1)} />
+        <path d={`M -40 ${GROUND} L 1960 ${GROUND}`} />
       </Tube>
-      <circle
-        cx={1500}
-        cy={GROUND - 6}
-        r={8 + Math.sin(frame / 9) * 2}
-        fill="#fffbe8"
-      />
+      <Thorns k={1} xs={[90, 330, 560, 1380, 1620, 1850]} />
       <Person
         x={860}
         y={GROUND}
@@ -1327,61 +1437,175 @@ export const EAST = {
   pause: [190, 260] as [number, number],
   follow: 270,
 };
-const CHERUB = { x: 1460, y: GROUND };
+const CHERUB = { x: 1470, y: GROUND, s: 0.95 };
+// The cherub: the same build as the people, but taller, in a long robe, with
+// two layers of feathered wings. Calm, steady, watchful.
 const Cherub: React.FC = () => {
   const frame = useCurrentFrame();
-  const { x, y } = CHERUB;
-  const flap = Math.sin(frame / 14) * 6;
+  const { x, y, s } = CHERUB;
+  const lift = Math.sin(frame / 18) * 5; // slow, even wingbeat
+  const W = "#ffffff";
+  const sh = { x: 0, y: -232 * s }; // between the shoulders
+  // A wing: a strong upper arm from the shoulder to a raised tip, small
+  // covert feathers along it, and long primary feathers hanging from it.
+  const wing = (side: number) => {
+    const ox = x + side * 34;
+    const oy = y + sh.y + 6;
+    const T = { x: ox + side * 170, y: oy - 250 - lift };
+    const C = { x: ox + side * 30, y: oy - 170 - lift * 0.5 };
+    const at = (u: number) => ({
+      x: (1 - u) * (1 - u) * ox + 2 * (1 - u) * u * C.x + u * u * T.x,
+      y: (1 - u) * (1 - u) * oy + 2 * (1 - u) * u * C.y + u * u * T.y,
+    });
+    const arm = `M ${ox} ${oy} Q ${C.x} ${C.y} ${T.x} ${T.y}`;
+    const primaries: string[] = [];
+    const shafts: string[] = [];
+    const n = 8;
+    for (let i = n - 1; i >= 0; i--) {
+      const u = 0.16 + (i / (n - 1)) * 0.84;
+      const A = at(u);
+      const ang = ((i * 3.2) * Math.PI) / 180; // inner ones hang straight down
+      const d = { x: side * Math.sin(ang), y: Math.cos(ang) };
+      const nn = { x: d.y, y: -d.x };
+      const len = 135 + i * 22 + Math.sin(frame / 18 + i) * 3;
+      const w = 34;
+      const f = (q: { x: number; y: number }) => `${q.x.toFixed(1)} ${q.y.toFixed(1)}`;
+      const P = (along: number, across: number) => ({
+        x: A.x + d.x * len * along + nn.x * w * across,
+        y: A.y + d.y * len * along + nn.y * w * across,
+      });
+      // A long, slightly curved feather with a pointed tip.
+      primaries.push(
+        `M ${f(P(0, 0.5))} C ${f(P(0.5, 0.62))} ${f(P(0.85, 0.5))} ${f(P(1, 0))} C ${f(P(0.85, -0.5))} ${f(P(0.5, -0.62))} ${f(P(0, -0.5))}`,
+      );
+      shafts.push(`M ${f(P(0.08, 0))} L ${f(P(0.88, 0))}`);
+    }
+    // Coverts: a row of small rounded scallops just under the arm.
+    const coverts: string[] = [];
+    for (let i = 0; i < 6; i++) {
+      const a0 = at(0.12 + i * 0.14);
+      const a1 = at(0.12 + (i + 1) * 0.14);
+      coverts.push(
+        `M ${a0.x.toFixed(1)} ${(a0.y + 10).toFixed(1)} Q ${((a0.x + a1.x) / 2).toFixed(1)} ${((a0.y + a1.y) / 2 + 40).toFixed(1)} ${a1.x.toFixed(1)} ${(a1.y + 10).toFixed(1)}`,
+      );
+    }
+    return { arm, primaries, shafts, coverts };
+  };
+  const wings = [-1, 1].map(wing);
+  const hipY = y - 150 * s;
   return (
     <g>
-      <Tube c={G.gold} w={5}>
-        {[-1, 1].map((s) => (
-          <path
-            key={s}
-            d={`M ${x + s * 20} ${y - 260} C ${x + s * 140} ${y - 420 - flap} ${x + s * 230} ${y - 300 - flap} ${x + s * 190} ${y - 150} C ${x + s * 150} ${y - 210} ${x + s * 100} ${y - 230} ${x + s * 30} ${y - 220}`}
-          />
-        ))}
-      </Tube>
-      <Tube c="#ffffff" w={5} fill={G.bg}>
+      <circle cx={x} cy={y - 260} r={300} fill={G.gold} opacity={0.05} />
+      {/* Wings behind the body */}
+      {wings.map((w, i) => (
+        <g key={i}>
+          {w.primaries.map((f, j) => (
+            <g key={j}>
+              <Tube c={G.gold} w={4} fill={G.bg}>
+                <path d={f} />
+              </Tube>
+              <Tube c={W} w={2} o={0.55}>
+                <path d={w.shafts[j]} />
+              </Tube>
+            </g>
+          ))}
+          <Tube c={W} w={3} o={0.85} fill={G.bg}>
+            {w.coverts.map((c, j) => (
+              <path key={j} d={c} />
+            ))}
+          </Tube>
+          <Tube c={W} w={6}>
+            <path d={w.arm} />
+          </Tube>
+        </g>
+      ))}
+      <Person
+        x={x}
+        y={y}
+        s={s}
+        c={W}
+        hair="short"
+        seed="cherub"
+        w={6}
+        p={{ brow: 0.15, mouth: 0, lookX: -0.7, lookY: 0, arms: 0.3 }}
+      />
+      {/* Long robe from the waist to the ankles, with a gold sash. */}
+      <Tube c={W} w={5} fill={G.bg}>
         <path
-          d={`M ${x - 40} ${y} L ${x - 24} ${y - 250} Q ${x} ${y - 290} ${x + 24} ${y - 250} L ${x + 40} ${y} Z`}
+          d={`M ${x - 46} ${hipY - 6} L ${x - 72} ${y - 8} Q ${x} ${y + 4} ${x + 72} ${y - 8} L ${x + 46} ${hipY - 6} Z`}
         />
-        <circle cx={x} cy={y - 300} r={30} />
+      </Tube>
+      <Tube c={W} w={2.5} o={0.6}>
+        <path d={`M ${x - 18} ${hipY + 10} L ${x - 26} ${y - 14}`} />
+        <path d={`M ${x + 16} ${hipY + 10} L ${x + 26} ${y - 14}`} />
       </Tube>
       <Tube c={G.gold} w={4}>
-        <ellipse cx={x} cy={y - 350} rx={34} ry={9} />
+        <path d={`M ${x - 48} ${hipY - 6} Q ${x} ${hipY + 6} ${x + 48} ${hipY - 6}`} />
+        <path d={`M ${x + 8} ${hipY} q 6 30 -4 56`} />
+      </Tube>
+      {/* A thin gold circlet instead of a halo */}
+      <Tube c={G.gold} w={3}>
+        <path
+          d={`M ${x - 76 * s} ${y - 340 * s} Q ${x} ${y - 360 * s} ${x + 76 * s} ${y - 340 * s}`}
+        />
       </Tube>
     </g>
   );
 };
+// The flaming sword "which turned every way": it turns in the air beside the
+// cherub's hand.
+const SWORD = { x: CHERUB.x - 270, y: GROUND - 190 };
 const Sword: React.FC = () => {
   const frame = useCurrentFrame();
-  const a = frame / 9;
-  const cx = CHERUB.x - 170;
-  const cy = GROUND - 220;
-  const L = 130;
-  const x1 = cx + Math.cos(a) * L;
-  const y1 = cy + Math.sin(a) * L;
-  const x2 = cx - Math.cos(a) * L;
-  const y2 = cy - Math.sin(a) * L;
+  const a = frame / 11;
+  const { x: cx, y: cy } = SWORD;
+  const L = 120;
+  const dir = (b: number) => ({ c: Math.cos(b), s: Math.sin(b) });
+  const d = dir(a);
+  // Blade from the hilt (back end) to the point.
+  const hx = cx - d.c * L * 0.45;
+  const hy = cy - d.s * L * 0.45;
+  const px = cx + d.c * L;
+  const py = cy + d.s * L;
+  const flame: string[] = [];
+  for (let i = 0; i <= 12; i++) {
+    const u = i / 12;
+    const bx = hx + (px - hx) * u;
+    const by = hy + (py - hy) * u;
+    const f = Math.sin(u * 14 + frame / 2.2) * 9 * Math.sin(u * Math.PI);
+    flame.push(`${i ? "L" : "M"} ${(bx - d.s * f).toFixed(1)} ${(by + d.c * f).toFixed(1)}`);
+  }
   return (
     <g>
-      <circle cx={cx} cy={cy} r={L + 30} fill={G.amber} opacity={0.08} />
-      {[0, 1, 2, 3].map((i) => {
-        const b = a - i * 0.12;
+      <circle cx={cx} cy={cy} r={L + 40} fill={G.amber} opacity={0.08} />
+      {[1, 2, 3].map((i) => {
+        const b = dir(a - i * 0.14);
         return (
-          <Tube key={i} c={i ? G.pink : G.amber} w={i ? 3 : 6} o={1 - i * 0.25}>
+          <Tube key={i} c={G.pink} w={3} o={0.55 - i * 0.14}>
             <line
-              x1={cx + Math.cos(b) * L}
-              y1={cy + Math.sin(b) * L}
-              x2={cx - Math.cos(b) * L}
-              y2={cy - Math.sin(b) * L}
+              x1={cx - b.c * L * 0.45}
+              y1={cy - b.s * L * 0.45}
+              x2={cx + b.c * L}
+              y2={cy + b.s * L}
             />
           </Tube>
         );
       })}
-      <Tube c="#fff" w={3}>
-        <line x1={x1} y1={y1} x2={x2} y2={y2} />
+      <Tube c={G.amber} w={4} o={0.9}>
+        <path d={flame.join(" ")} />
+      </Tube>
+      <Tube c="#fff" w={4}>
+        <line x1={hx} y1={hy} x2={px} y2={py} />
+      </Tube>
+      {/* Crossguard and grip */}
+      <Tube c={G.gold} w={5}>
+        <line
+          x1={hx - d.s * 22}
+          y1={hy + d.c * 22}
+          x2={hx + d.s * 22}
+          y2={hy - d.c * 22}
+        />
+        <line x1={hx} y1={hy} x2={hx - d.c * 34} y2={hy - d.s * 34} />
       </Tube>
     </g>
   );
@@ -1419,8 +1643,9 @@ const East: React.FC = () => {
       }
     >
       <Tube c={G.skin} w={5}>
-        <path d={thornsPath(0.7)} />
+        <path d={`M -40 ${GROUND} L 1960 ${GROUND}`} />
       </Tube>
+      <Thorns k={0.8} xs={[60, 470, 1010, 1250]} />
       <Tree
         x={1770}
         y={GROUND + 4}
@@ -1431,14 +1656,6 @@ const East: React.FC = () => {
       />
       <Cherub />
       <Sword />
-      {/* The seed is still glowing where they are going. */}
-      <circle
-        cx={260}
-        cy={GROUND - 6}
-        r={8 + Math.sin(frame / 9) * 2}
-        fill="#fffbe8"
-      />
-      <circle cx={260} cy={GROUND - 6} r={60} fill={G.gold} opacity={0.12} />
       <Adam
         x={ax}
         y={GROUND + step(frame, moving)}
@@ -1562,14 +1779,14 @@ export const WhereAreYou: React.FC = () => (
       <Bed
         src="drone"
         from={T.cost}
-        to={T.promise + PROM.fall[1]}
+        to={T.promise + PROM.child}
         vol={0.14}
         fadeIn={30}
         fadeOut={30}
       />
       <Bed
         src="holy"
-        from={T.promise + PROM.fall[1] - 10}
+        from={T.promise + PROM.child - 10}
         to={T.title + TITLE_DUR - 4}
         vol={0.36}
         fadeIn={30}
@@ -1624,11 +1841,14 @@ export const WhereAreYou: React.FC = () => (
       <Sfx src="thorns" at={T.cost + COST.thorns[0]} vol={0.5} />
       {/* 7 Promise */}
       <Sfx src="hiss" at={T.promise + PROM.recoil} vol={0.35} />
-      <Sfx src="stars" at={T.promise + PROM.fall[0]} vol={0.4} />
-      <Sfx src="chime" at={T.promise + PROM.fall[1]} vol={0.5} />
-      <Sfx src="hope" at={T.promise + PROM.fall[1] + 30} vol={0.45} />
+      {PROM.gens.map((g, i) => (
+        <Sfx key={g} src={`pluck${i + 1}`} at={T.promise + g} vol={0.3} />
+      ))}
+      <Sfx src="chime" at={T.promise + PROM.child} vol={0.5} />
+      <Sfx src="bloom" at={T.promise + PROM.child + 24} vol={0.4} />
       {/* 8 Grace */}
-      <Sfx src="harp" at={T.grace + GRACE.coat} vol={0.4} />
+      <Sfx src="cloth" at={T.grace + GRACE.coat - 8} vol={0.5} />
+      <Sfx src="bell5" at={T.grace + GRACE.coat + 30} vol={0.22} />
       {/* 9 East */}
       <Sfx src="bigwings" at={T.east + 8} vol={0.4} />
       <Sfx src="swell" at={T.title - 70} vol={0.3} />
