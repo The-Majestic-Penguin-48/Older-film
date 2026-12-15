@@ -55,10 +55,11 @@ const LTB_SHOTS: Shot[] = [
     a: 20,
     b: 330,
     cx: [
-      [90, 1150],
-      [112, 760],
-      [150, 760],
-      [190, 1050],
+      [0, 1400],
+      [100, 1400],
+      [128, 620],
+      [180, 620],
+      [235, 1330],
     ],
   },
   {
@@ -76,14 +77,6 @@ const LTB_SHOTS: Shot[] = [
     a: 196,
     b: 400,
     cx: [[0, 900]],
-  },
-  {
-    name: "Title",
-    scene: L.title,
-    sceneStart: LT.title,
-    a: 14,
-    b: 250,
-    cx: [[0, 960]],
   },
 ];
 export const LTB_SHORT_DURATION = cutDuration(LTB_SHOTS);
@@ -159,14 +152,6 @@ const WAY_SHOTS: Shot[] = [
     b: 470,
     cx: [[0, 1060]],
   },
-  {
-    name: "Title",
-    scene: W.title,
-    sceneStart: WT.title,
-    a: 14,
-    b: 250,
-    cx: [[0, 960]],
-  },
 ];
 export const WAY_SHORT_DURATION = cutDuration(WAY_SHOTS);
 export const WhereAreYouShort: React.FC = () => (
@@ -237,14 +222,6 @@ const KEEP_SHOTS: Shot[] = [
     a: 170,
     b: 470,
     cx: [[0, 990]],
-  },
-  {
-    name: "Title",
-    scene: K.title,
-    sceneStart: KT.title,
-    a: 14,
-    b: 250,
-    cx: [[0, 960]],
   },
 ];
 export const KEEP_SHORT_DURATION = cutDuration(KEEP_SHOTS);
