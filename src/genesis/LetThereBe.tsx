@@ -1046,8 +1046,7 @@ export const LetThereBe: React.FC = () => (
       {TREES3.map((_, i) => (
         <Sfx key={`t${i}`} src={`pluck${i + 1}`} at={T.day3 + DAY3.trees + i * 18} vol={0.4} />
       ))}
-      <Sfx src="bell3" at={T.day3 + DAY3.v3 + 30} vol={0.22} />
-      <Sfx src="bell5" at={T.day3 + DAY3.v3 + 30} vol={0.2} />
+      <Sfx src="pluck6" at={T.day3 + DAY3.v3 + 30} vol={0.3} />
 
       {/* 5 Day 4: sun, moon, stars */}
       <Sfx src="dawn" at={T.day4 + DAY4.sun - 20} vol={0.4} />
@@ -1075,12 +1074,11 @@ export const LetThereBe: React.FC = () => (
       {/* 9 Eve */}
       <Sfx src="bell2" at={T.eve + EVE.orb[0]} vol={0.22} />
       <Sfx src="breath" at={T.eve + EVE.alive - 50} vol={0.5} />
-      <Sfx src="bell4" at={T.eve + EVE.alive + 6} vol={0.22} />
-      <Sfx src="bell6" at={T.eve + EVE.alive + 6} vol={0.2} />
+      <Sfx src="tink2" at={T.eve + EVE.alive + 6} vol={0.3} />
 
       {/* 10-11 Eden and rest */}
-      <Sfx src="bell3" at={T.eden + EDEN.tags} vol={0.25} />
-      <Sfx src="bell5" at={T.eden + EDEN.tags + 40} vol={0.25} />
+      <Sfx src="tink1" at={T.eden + EDEN.tags} vol={0.3} />
+      <Sfx src="tink3" at={T.eden + EDEN.tags + 40} vol={0.3} />
       <Sfx src="chime" at={T.eden + EDEN.v + 90} vol={0.35} />
       <Sfx src="swell" at={T.title - 70} vol={0.3} />
 

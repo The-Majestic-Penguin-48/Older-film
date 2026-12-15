@@ -929,14 +929,16 @@ export const COST = {
 };
 const CA = 740;
 const CE = 920;
-const SERP_G = { x: 1150, y: GROUND - 44 * 1.3 };
+const SERP_G = { x: 1470, y: GROUND - 44 * 1.3 };
+// A dashed "it was them" arc from the speaker to whoever they blame.
 const Blame: React.FC<{
   x1: number;
   x2: number;
   y: number;
+  y2?: number;
   at: number;
   until: number;
-}> = ({ x1, x2, y, at, until }) => {
+}> = ({ x1, x2, y, y2 = y, at, until }) => {
   const frame = useCurrentFrame();
   const k = interpolate(frame, [at, at + 18], [0, 1], ease);
   const o = interpolate(
@@ -947,19 +949,21 @@ const Blame: React.FC<{
   );
   if (o <= 0) return null;
   const xe = x1 + (x2 - x1) * k;
-  const dir = Math.sign(x2 - x1);
-  const yy = y - Math.sin(k * Math.PI) * 0;
+  const ye = y + (y2 - y) * k;
+  const cx = (x1 + xe) / 2;
+  const cy = Math.min(y, ye) - 90 - Math.abs(xe - x1) * 0.35;
+  // Arrowhead along the curve's end tangent.
+  const tx = xe - cx;
+  const ty = ye - cy;
+  const m = Math.hypot(tx, ty) || 1;
+  const ux = tx / m;
+  const uy = ty / m;
+  const head = (side: number) =>
+    `${(xe - ux * 20 + -uy * side * 12).toFixed(1)} ${(ye - uy * 20 + ux * side * 12).toFixed(1)}`;
   return (
     <Tube c={G.violet} w={3} o={o}>
-      <path
-        d={`M ${x1} ${yy} Q ${(x1 + xe) / 2} ${yy - 90} ${xe} ${yy}`}
-        strokeDasharray="10 10"
-      />
-      {k > 0.95 ? (
-        <path
-          d={`M ${xe - dir * 18} ${yy - 14} L ${xe} ${yy} L ${xe - dir * 20} ${yy + 10}`}
-        />
-      ) : null}
+      <path d={`M ${x1} ${y} Q ${cx} ${cy} ${xe} ${ye}`} strokeDasharray="10 10" />
+      {k > 0.95 ? <path d={`M ${head(1)} L ${xe} ${ye} L ${head(-1)}`} /> : null}
     </Tube>
   );
 };
@@ -1018,6 +1022,7 @@ const Cost: React.FC = () => {
             river: d[6],
           }}
           thorns={thorns}
+          thornXs={[30, 205, 420, 630, 1880]}
           groundC={groundC}
           showFruit={false}
         >
@@ -1064,8 +1069,9 @@ const Cost: React.FC = () => {
         />
         <Blame
           x1={CE + 50}
-          x2={SERP_G.x - 40}
+          x2={SERP_G.x - 30}
           y={aH - 70}
+          y2={GROUND - 90}
           at={COST.blame2}
           until={COST.v2 + 130}
         />
@@ -1774,7 +1780,6 @@ export const WhereAreYou: React.FC = () => (
       <Sfx src="bell4" at={T.rule + 40} vol={0.3} />
       {/* 3 Serpent */}
       <Sfx src="hiss" at={T.serpent + SERP.emerge[0] + 30} vol={0.5} />
-      <Sfx src="hiss" at={T.serpent + SERP.v1 + 6} vol={0.35} />
       <Sfx src="tension" at={T.serpent + SERP.glow[1] - 100} vol={0.3} />
       {/* 4 Bite: then silence, then the first lights ever to die (a falling line) */}
       <Sfx src="bite" at={T.bite + BITE.eat} vol={0.9} />
