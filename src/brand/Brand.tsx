@@ -2,6 +2,7 @@ import React from "react";
 import { AbsoluteFill, random } from "remotion";
 import { fontFamily } from "../film/theme";
 import { C, Spark, Tube } from "../older/neon";
+import { Icon, IconName } from "./Icons";
 
 // Channel branding for "Neon Footnotes", drawn in the same neon look as the films.
 export const CHANNEL_NAME = "Neon Footnotes";
@@ -105,7 +106,8 @@ const Vignette: React.FC<{ id: string; w: number; h: number }> = ({
 
 // ---------------------------------------------------------------------------
 // Profile picture: 800x800. YouTube crops it to a circle and shows it as small
-// as 98px, so it is one bold idea: Pip, with a footnote asterisk.
+// as 98px, so it is one bold idea: Pip, with the footnote asterisk. No subject
+// props: the channel covers any kind of true story.
 // ---------------------------------------------------------------------------
 export const ProfilePic: React.FC = () => {
   const S = 800;
@@ -125,26 +127,21 @@ export const ProfilePic: React.FC = () => {
           h={S}
           n={60}
           seed="pp"
-          keepOut={(x, y) => Math.hypot(x - 380, y - 430) < 290}
+          keepOut={(x, y) => Math.hypot(x - 388, y - 428) < 280}
         />
         <g filter="url(#bglow)">
           <Spark
             id="pp"
-            x={372}
-            y={438}
-            r={180}
-            angle={-0.42}
-            trail={260}
-            wave={70}
-            amp={18}
-            phase={30}
-            brow={0.02}
-            mouth={0.85}
-            lookX={0.35}
-            lookY={-0.35}
+            x={388}
+            y={428}
+            r={190}
+            brow={-0.1}
+            mouth={1.1}
+            lookX={0.3}
+            lookY={-0.3}
             halo={0.9}
           />
-          <Asterisk x={588} y={210} r={58} w={9} />
+          <Asterisk x={604} y={196} r={58} w={9} />
         </g>
       </svg>
     </AbsoluteFill>
@@ -153,11 +150,41 @@ export const ProfilePic: React.FC = () => {
 
 // ---------------------------------------------------------------------------
 // Banner: 2560x1440. Every device shows the centre strip, 1546x423
-// (x 507-2053, y 508-931): the name and Pip live there. Desktop shows the full
-// width of that strip, so the Sun (left) and the Moon (right) frame the journey.
-// TVs show the whole canvas: stars fill it.
+// (x 507-2053, y 508-931): Pip and the name live there. Desktop shows the full
+// width of that strip, and TVs the whole canvas: both get neon icons from many
+// subjects, so the channel reads as "all kinds of true stories".
 // ---------------------------------------------------------------------------
 export const BANNER_SAFE = { x: 507, y: 508, w: 1546, h: 423 };
+
+type Placed = [IconName, number, number, number, number]; // name, x, y, size, rot
+
+// Seen on desktop and TV, either side of the safe area.
+const WING_ICONS: Placed[] = [
+  ["atom", 165, 630, 1.05, 12],
+  ["leaf", 395, 570, 0.72, -14],
+  ["pyramid", 270, 835, 0.95, 0],
+  ["drop", 440, 745, 0.62, 8],
+  ["heart", 2140, 600, 0.82, -8],
+  ["dna", 2335, 690, 0.95, 16],
+  ["planet", 2165, 840, 0.9, 0],
+  ["bolt", 2475, 560, 0.7, 10],
+  ["hourglass", 2470, 860, 0.68, -10],
+];
+
+// Seen on TVs only.
+const TV_ICONS: Placed[] = [
+  ["flask", 230, 300, 0.85, -10],
+  ["eye", 700, 210, 0.9, 0],
+  ["envelope", 1180, 330, 0.8, -8],
+  ["crescent", 1640, 190, 0.8, 20],
+  ["tree", 2060, 330, 0.9, 0],
+  ["gear", 2420, 200, 0.8, 0],
+  ["tree", 330, 1150, 0.85, 0],
+  ["gear", 820, 1260, 0.75, 15],
+  ["bone", 1280, 1100, 0.8, -20],
+  ["atom", 1760, 1240, 0.8, 30],
+  ["envelope", 2250, 1130, 0.75, 10],
+];
 
 export const Banner: React.FC<{ showSafeArea?: boolean }> = ({
   showSafeArea = false,
@@ -165,70 +192,47 @@ export const Banner: React.FC<{ showSafeArea?: boolean }> = ({
   const W = 2560;
   const H = 1440;
   const cy = 720;
-  const titleX = 1450;
+  const titleX = 1470;
   return (
     <AbsoluteFill style={{ background: C.bg }}>
       <svg width={W} height={H}>
         <defs>
           <BrandGlow w={W} h={H} />
-          <radialGradient id="bn-sun" cx="0%" cy="50%" r="60%">
-            <stop offset="0%" stopColor={C.amber} stopOpacity={0.55} />
-            <stop offset="45%" stopColor={C.amber} stopOpacity={0.12} />
-            <stop offset="100%" stopColor={C.amber} stopOpacity={0} />
-          </radialGradient>
-          <radialGradient id="bn-moon">
-            <stop offset="0%" stopColor={C.moon} stopOpacity={0.25} />
-            <stop offset="100%" stopColor={C.moon} stopOpacity={0} />
+          <radialGradient id="bn-pip" cx="29%" cy="50%" r="30%">
+            <stop offset="0%" stopColor={C.mint} stopOpacity={0.1} />
+            <stop offset="100%" stopColor={C.mint} stopOpacity={0} />
           </radialGradient>
         </defs>
+        <rect x={0} y={0} width={W} height={H} fill="url(#bn-pip)" />
         <StarField
           w={W}
           h={H}
-          n={420}
+          n={360}
           seed="bn"
-          keepOut={(x, y) => x > 600 && x < 2000 && y > 560 && y < 880}
+          keepOut={(x, y) => x > 600 && x < 2020 && y > 560 && y < 880}
         />
-        {/* Sun glow, far left */}
-        <rect x={0} y={0} width={900} height={H} fill="url(#bn-sun)" />
-        <circle cx={2330} cy={cy - 20} r={300} fill="url(#bn-moon)" />
         <g filter="url(#bglow)">
-          {/* The Sun's limb */}
-          <Tube c={C.amber} w={7}>
-            <circle cx={-620} cy={cy} r={900} />
-          </Tube>
-          {[-1, 0, 1].map((k) => {
-            const yy = cy + k * 170;
-            const xx = Math.sqrt(900 * 900 - (yy - cy) ** 2) - 620;
-            return (
-              <Tube key={k} c={C.amber} w={4}>
-                <path
-                  d={`M ${xx - 10} ${yy - 40} Q ${xx + 70} ${yy} ${xx - 10} ${yy + 40}`}
-                />
-              </Tube>
-            );
-          })}
-          {/* The Moon */}
-          <Tube c={C.moon} w={6} fill={C.bg}>
-            <circle cx={2330} cy={cy - 20} r={120} />
-          </Tube>
-          <Tube c={C.moon} w={3.5} o={0.75}>
-            <circle cx={2290} cy={cy - 60} r={24} />
-            <circle cx={2370} cy={cy + 10} r={16} />
-            <circle cx={2310} cy={cy + 40} r={11} />
-          </Tube>
-          {/* Pip, mid-journey, trailing light all the way back to the Sun */}
+          {TV_ICONS.map(([n, x, y, sz, r], i) => (
+            <Icon
+              key={`t${i}`}
+              name={n}
+              x={x}
+              y={y}
+              size={sz}
+              rot={r}
+              o={0.55}
+            />
+          ))}
+          {WING_ICONS.map(([n, x, y, sz, r], i) => (
+            <Icon key={`w${i}`} name={n} x={x} y={y} size={sz} rot={r} />
+          ))}
           <Spark
             id="bn"
-            x={700}
-            y={cy - 10}
-            r={78}
-            angle={0}
-            trail={620}
-            wave={74}
-            amp={16}
-            phase={10}
-            brow={0.02}
-            mouth={0.9}
+            x={740}
+            y={cy - 4}
+            r={92}
+            brow={-0.1}
+            mouth={1.1}
             lookX={0.6}
             lookY={-0.1}
           />
