@@ -1008,9 +1008,10 @@ export const LetThereBe: React.FC = () => (
 
       {/* Beds: long, non-repeating (60 s each, events at random times) */}
       <Bed src="bed_deep" from={0} to={T.light + LIGHT.flash + 10} vol={0.38} fadeIn={40} fadeOut={8} />
-      <Bed src="bed_holy" from={T.light + 40} to={T.day2 + 30} vol={0.58} fadeIn={60} fadeOut={40} />
+      <Bed src="bed_holy" from={T.light + 40} to={T.day5 + 30} vol={0.5} fadeIn={60} fadeOut={60} />
       <Bed src="bed_hum" from={T.light + LIGHT.flash} to={T.title} vol={0.06} fadeIn={30} fadeOut={30} />
-      <Bed src="bed_sea" from={T.day2 + DAY2.split[0]} to={T.day4 + 20} vol={0.15} fadeIn={60} fadeOut={40} />
+      <Bed src="bed_sea" from={T.day2 + DAY2.split[0]} to={T.day3 + 60} vol={0.18} fadeIn={60} fadeOut={40} />
+      <Bed src="bed_wind" from={T.day3} to={T.day4 + 30} vol={0.2} fadeIn={60} fadeOut={40} start={25} />
       <Bed src="bed_sea" from={T.day5} to={T.day6 + 10} vol={0.15} fadeIn={40} fadeOut={30} start={30} />
       <Bed src="bed_wind" from={T.day6} to={T.adam + 60} vol={0.28} />
       <Bed src="bed_holy" from={T.adam + 20} to={T.eden + 40} vol={0.6} fadeIn={80} fadeOut={40} start={20} />
