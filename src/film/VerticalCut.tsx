@@ -380,11 +380,11 @@ export const VerticalCut: React.FC<{
         {/* Bands: captions and counters above the picture, notes on its lower edge */}
         <div
           ref={setCaption}
-          style={{ ...band, top: 96, height: 250, alignItems: "end" }}
+          style={{ ...band, top: 84, height: 250, alignItems: "end" }}
         />
         <div
           ref={setHud}
-          style={{ ...band, top: 352, height: 84, alignItems: "center" }}
+          style={{ ...band, top: 350, height: 86, alignItems: "center" }}
         />
         <div
           ref={setNote}

@@ -43,10 +43,7 @@ const LTB_SHOTS: Shot[] = [
     sceneStart: LT.day3,
     a: 130,
     b: 300,
-    cx: [
-      [130, 760],
-      [300, 960],
-    ],
+    cx: [[0, 1000]],
   },
   {
     name: "Day 4",
@@ -55,11 +52,11 @@ const LTB_SHOTS: Shot[] = [
     a: 20,
     b: 330,
     cx: [
-      [0, 1400],
-      [100, 1400],
-      [128, 620],
-      [180, 620],
-      [235, 1330],
+      [0, 1450],
+      [100, 1450],
+      [128, 600],
+      [180, 600],
+      [235, 1450],
     ],
   },
   {
@@ -67,7 +64,7 @@ const LTB_SHOTS: Shot[] = [
     scene: L.adam,
     sceneStart: LT.adam,
     a: 300,
-    b: 540,
+    b: 585,
     cx: [[0, 960]],
   },
   {
@@ -76,7 +73,7 @@ const LTB_SHOTS: Shot[] = [
     sceneStart: LT.eden,
     a: 196,
     b: 400,
-    cx: [[0, 900]],
+    cx: [[0, 860]],
   },
 ];
 export const LTB_SHORT_DURATION = cutDuration(LTB_SHOTS);
@@ -197,14 +194,14 @@ const KEEP_SHOTS: Shot[] = [
     sceneStart: KT.door,
     a: 200,
     b: 420,
-    cx: [[0, 930]],
+    cx: [[0, 1000]],
   },
   {
     name: "The field",
     scene: K.field,
     sceneStart: KT.field,
     a: 120,
-    b: 370,
+    b: 350,
     cx: [[0, 960]],
   },
   {

@@ -33,7 +33,7 @@ import {
 
 // ============================================================================
 // God speaks, and creation answers. Pip narrates.
-// Pip is the light God spoke on Day 1, three days before the sun.
+// Pip tells the story from the corner; God is warm light, never drawn.
 // ============================================================================
 
 // Scene lengths (frames, 30 fps)
@@ -43,9 +43,9 @@ const D = {
   day2: 330,
   day3: 480,
   day4: 480,
-  day5: 330,
+  day5: 400,
   day6: 300,
-  adam: 540,
+  adam: 590,
   eve: 330,
   eden: 420,
   rest: 240,
@@ -262,7 +262,7 @@ const Light: React.FC = () => {
   const pres = interpolate(frame, [0, 110, LIGHT.flash, LIGHT.flash + 50, 300], [0, 0.4, 1, 0.55, 0.45], clamp);
   const flash = interpolate(frame, [LIGHT.flash - 2, LIGHT.flash + 2, LIGHT.flash + 55], [0, 1, 0], clamp);
   const waters = interpolate(frame, [0, 20, LIGHT.flash, LIGHT.flash + 30], [1, 0.6, 0.6, 0], clamp);
-  const wash = interpolate(frame, [LIGHT.flash - 2, LIGHT.flash + 24, LIGHT.split, LIGHT.split + 40], [0, 1, 1, 0.55], clamp);
+  const wash = interpolate(frame, [LIGHT.flash - 2, LIGHT.flash + 24, LIGHT.split, LIGHT.split + 40], [0, 1, 1, 0.3], clamp);
   const split = interpolate(frame, [LIGHT.split, LIGHT.split + 40], [0, 1], ease);
   return (
     <Stage
@@ -273,10 +273,10 @@ const Light: React.FC = () => {
             <g opacity={split}>
               <defs>
                 <linearGradient id="dayNight" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor={G.glory} stopOpacity={0.32} />
-                  <stop offset="47%" stopColor={G.glory} stopOpacity={0.12} />
-                  <stop offset="53%" stopColor="#000" stopOpacity={0} />
-                  <stop offset="100%" stopColor="#000" stopOpacity={0} />
+                  <stop offset="0%" stopColor={G.glory} stopOpacity={0.42} />
+                  <stop offset="30%" stopColor={G.glory} stopOpacity={0.2} />
+                  <stop offset="70%" stopColor={G.glory} stopOpacity={0} />
+                  <stop offset="100%" stopColor={G.glory} stopOpacity={0} />
                 </linearGradient>
               </defs>
               <rect x={0} y={0} width={1920} height={1080} fill="url(#dayNight)" />
@@ -480,10 +480,21 @@ const Day4: React.FC = () => {
       }
     >
       <StarsField n={150} seed="d4" start={DAY4.stars} spread={70} />
-      <Hills d={landPath(60)} c={G.skin} o={0.45} />
       <g opacity={sunO}>
-        <Tube c={G.amber} w={9} fill="#1b1206">
+        <defs>
+          <radialGradient id="sunFace" cx="45%" cy="42%" r="60%">
+            <stop offset="0%" stopColor="#fff3c4" stopOpacity={0.95} />
+            <stop offset="45%" stopColor={G.amber} stopOpacity={0.75} />
+            <stop offset="100%" stopColor="#c9771b" stopOpacity={0.55} />
+          </radialGradient>
+        </defs>
+        <circle cx={SUN.x} cy={SUN.y} r={SUN.r} fill="#120b03" />
+        <circle cx={SUN.x} cy={SUN.y} r={SUN.r} fill="url(#sunFace)" />
+        <Tube c={G.amber} w={9}>
           <circle cx={SUN.x} cy={SUN.y} r={SUN.r} />
+        </Tube>
+        <Tube c="#fff3c4" w={3} o={0.6}>
+          <circle cx={SUN.x} cy={SUN.y} r={SUN.r - 26} />
         </Tube>
         <Tube c={G.amber} w={4}>
           {new Array(14).fill(0).map((_, i) => {
@@ -499,8 +510,23 @@ const Day4: React.FC = () => {
           })}
         </Tube>
       </g>
+      <path d={`${landPath(60)} L 2000 1200 L -80 1200 Z`} fill={G.bg} />
+      <Hills d={landPath(60)} c={G.skin} o={0.45} />
       <g opacity={moonO}>
-        <Tube c={G.moon} w={5} fill={G.bg}>
+        <defs>
+          <radialGradient id="moonGlow">
+            <stop offset="0%" stopColor={G.moon} stopOpacity={0.28} />
+            <stop offset="100%" stopColor={G.moon} stopOpacity={0} />
+          </radialGradient>
+          <radialGradient id="moonFace" cx="40%" cy="38%" r="70%">
+            <stop offset="0%" stopColor="#f4f1ff" stopOpacity={0.5} />
+            <stop offset="100%" stopColor={G.moon} stopOpacity={0.15} />
+          </radialGradient>
+        </defs>
+        <circle cx={380} cy={300} r={190} fill="url(#moonGlow)" />
+        <circle cx={380} cy={300} r={72} fill={G.bg} />
+        <circle cx={380} cy={300} r={72} fill="url(#moonFace)" />
+        <Tube c={G.moon} w={5}>
           <circle cx={380} cy={300} r={72} />
         </Tube>
         <Tube c={G.moon} w={3} o={0.7}>
@@ -536,7 +562,7 @@ const Day5: React.FC = () => {
             text="Let the waters bring forth abundantly the moving creature that hath life, and fowl that may fly above the earth"
             r="GENESIS 1:20"
           />
-          <N from={250} dur={80} text="Every bird, every fish: His idea." />
+          <N from={250} dur={140} text="Every bird, every fish: His idea." />
         </>
       }
     >
@@ -665,7 +691,7 @@ const Adam: React.FC = () => {
             r="GENESIS 2:7"
             rate={6}
           />
-          <N from={ADAM.n} dur={94} text="His first sight was his Maker’s light." />
+          <N from={ADAM.n} dur={136} text="His first sight was his Maker’s light." />
         </>
       }
     >
@@ -846,8 +872,8 @@ const EdenWorld: React.FC<{ dim?: number }> = ({ dim = 0 }) => {
       <Sheep x={1390} y={ground(1390)} s={0.7} t={frame} />
       <Rabbit x={1300} y={ground(1300)} s={0.8} t={frame} />
       <Giraffe x={1610} y={ground(1610) - 2} s={0.6} t={frame} flip />
-      <Person x={540} y={ground(540)} s={0.56} c={G.adam} hair="short" beard seed="adam" p={{ arms: 0.18, mouth: 1, lookX: 0.6 }} />
-      <Person x={650} y={ground(650)} s={0.56} c={G.eve} hair="long" seed="eve" p={{ arms: 0.18, mouth: 1, lookX: -0.6 }} />
+      <Person x={480} y={ground(480)} s={0.56} c={G.adam} hair="short" beard seed="adam" p={{ arms: 0.18, mouth: 1, lookX: 0.6 }} />
+      <Person x={612} y={ground(612)} s={0.56} c={G.eve} hair="long" seed="eve" p={{ arms: 0.18, mouth: 1, lookX: -0.6 }} />
       {new Array(3).fill(0).map((_, i) => (
         <Bird key={i} x={((random(`eb${i}`) * 1900 + frame * (1.6 + i * 0.3)) % 2200) - 140} y={410 - i * 30} s={0.45} c={i % 2 ? G.gold : "#fff"} t={frame + i * 9} />
       ))}

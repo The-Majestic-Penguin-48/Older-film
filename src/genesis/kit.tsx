@@ -695,3 +695,57 @@ export const TitleSounds: React.FC<{ word: string; at: number }> = ({ word, at }
     </>
   );
 };
+
+// Thorns and thistles (Genesis 3:18): a bramble clump growing from the ground.
+export const Bramble: React.FC<{ x: number; y: number; k: number; seed: string; c?: string }> = ({
+  x,
+  y,
+  k,
+  seed,
+  c = G.skin,
+}) => {
+  if (k <= 0.001) return null;
+  const stems = 4;
+  const lines: string[] = [];
+  const buds: { x: number; y: number }[] = [];
+  for (let j = 0; j < stems; j++) {
+    const a = -0.85 + (j / (stems - 1)) * 1.7 + (random(`${seed}a${j}`) - 0.5) * 0.3;
+    const h = (52 + random(`${seed}h${j}`) * 46) * k;
+    const ex = Math.sin(a) * h * 0.9;
+    const ey = -Math.cos(a) * h;
+    const cx = ex * 0.15;
+    const cy = ey * 0.75;
+    lines.push(`M 0 0 Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`);
+    // Thorns: short spikes on alternating sides along the stem.
+    for (const [n, tt] of [0.32, 0.55, 0.78].entries()) {
+      const px = 2 * (1 - tt) * tt * cx + tt * tt * ex;
+      const py = 2 * (1 - tt) * tt * cy + tt * tt * ey;
+      const dx = 2 * (1 - tt) * cx + 2 * tt * (ex - cx);
+      const dy = 2 * (1 - tt) * cy + 2 * tt * (ey - cy);
+      const m = Math.hypot(dx, dy) || 1;
+      const side = (n + j) % 2 ? 1 : -1;
+      const sx = (-dy / m) * side * 11 + (dx / m) * 6;
+      const sy = (dx / m) * side * 11 + (dy / m) * 6;
+      lines.push(`M ${px.toFixed(1)} ${py.toFixed(1)} l ${sx.toFixed(1)} ${sy.toFixed(1)}`);
+    }
+    if (j === 1 || j === 2) buds.push({ x: ex, y: ey });
+  }
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <Tube c={c} w={4}>
+        {lines.map((d, i) => (
+          <path key={i} d={d} />
+        ))}
+      </Tube>
+      {/* Thistle heads */}
+      <Tube c={G.pink} w={3} o={0.8 * Math.max(0, k * 2 - 1)}>
+        {buds.map((q, i) => (
+          <path
+            key={i}
+            d={`M ${q.x - 7} ${q.y - 10} L ${q.x} ${q.y} L ${q.x + 7} ${q.y - 10} M ${q.x} ${q.y} L ${q.x} ${q.y - 13}`}
+          />
+        ))}
+      </Tube>
+    </g>
+  );
+};

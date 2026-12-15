@@ -24,6 +24,7 @@ import {
   Person,
   PipSays,
   Presence,
+  Bramble,
   Scripture,
   TitleSounds,
   TITLE_DUR,
@@ -41,8 +42,8 @@ const D = {
   bright: 300,
   rule: 330,
   serpent: 780,
-  bite: 600,
-  where: 720,
+  bite: 640,
+  where: 750,
   cost: 640,
   promise: 600,
   grace: 420,
@@ -180,57 +181,6 @@ const die = (frame: number, at: number | null | undefined, seed: string) =>
 // Thorns and thistles (Genesis 3:18): bramble clumps that grow up from the
 // ground between the trees, never under anyone's feet.
 const THORN_XS = [30, 205, 420, 630, 1610, 1765, 1905];
-const Bramble: React.FC<{ x: number; k: number; seed: string; c?: string }> = ({
-  x,
-  k,
-  seed,
-  c = G.skin,
-}) => {
-  if (k <= 0.001) return null;
-  const stems = 4;
-  const lines: string[] = [];
-  const buds: { x: number; y: number }[] = [];
-  for (let j = 0; j < stems; j++) {
-    const a = -0.85 + (j / (stems - 1)) * 1.7 + (random(`${seed}a${j}`) - 0.5) * 0.3;
-    const h = (52 + random(`${seed}h${j}`) * 46) * k;
-    const ex = Math.sin(a) * h * 0.9;
-    const ey = -Math.cos(a) * h;
-    const cx = ex * 0.15;
-    const cy = ey * 0.75;
-    lines.push(`M 0 0 Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`);
-    // Thorns: short spikes on alternating sides along the stem.
-    for (const [n, tt] of [0.32, 0.55, 0.78].entries()) {
-      const px = 2 * (1 - tt) * tt * cx + tt * tt * ex;
-      const py = 2 * (1 - tt) * tt * cy + tt * tt * ey;
-      const dx = 2 * (1 - tt) * cx + 2 * tt * (ex - cx);
-      const dy = 2 * (1 - tt) * cy + 2 * tt * (ey - cy);
-      const m = Math.hypot(dx, dy) || 1;
-      const side = (n + j) % 2 ? 1 : -1;
-      const sx = (-dy / m) * side * 11 + (dx / m) * 6;
-      const sy = (dx / m) * side * 11 + (dy / m) * 6;
-      lines.push(`M ${px.toFixed(1)} ${py.toFixed(1)} l ${sx.toFixed(1)} ${sy.toFixed(1)}`);
-    }
-    if (j === 1 || j === 2) buds.push({ x: ex, y: ey });
-  }
-  return (
-    <g transform={`translate(${x} ${GROUND})`}>
-      <Tube c={c} w={4}>
-        {lines.map((d, i) => (
-          <path key={i} d={d} />
-        ))}
-      </Tube>
-      {/* Thistle heads */}
-      <Tube c={G.pink} w={3} o={0.8 * Math.max(0, k * 2 - 1)}>
-        {buds.map((q, i) => (
-          <path
-            key={i}
-            d={`M ${q.x - 7} ${q.y - 10} L ${q.x} ${q.y} L ${q.x + 7} ${q.y - 10} M ${q.x} ${q.y} L ${q.x} ${q.y - 13}`}
-          />
-        ))}
-      </Tube>
-    </g>
-  );
-};
 const Thorns: React.FC<{ k: number; xs?: number[]; c?: string }> = ({
   k,
   xs = THORN_XS,
@@ -241,6 +191,7 @@ const Thorns: React.FC<{ k: number; xs?: number[]; c?: string }> = ({
       <Bramble
         key={x}
         x={x}
+        y={GROUND}
         // They come up one after another, not all at once.
         k={Math.min(1, Math.max(0, k * 1.6 - (i / xs.length) * 0.6))}
         seed={`br${i}`}
@@ -588,7 +539,7 @@ const Serp: React.FC = () => {
             text="Yea, hath God said, Ye shall not eat of every tree of the garden?"
             r="GENESIS 3:1"
           />
-          <N from={8} dur={110} text="Then a voice twisted God’s words." />
+          <N from={8} dur={118} text="Then a voice twisted God’s words." />
           <SV
             from={SERP.v2}
             dur={330}
@@ -684,8 +635,8 @@ export const BITE = {
   die1: 290,
   die2: 330,
   die3: 362,
-  v2: 380,
-  leaves: 460,
+  v2: 420,
+  leaves: 500,
 };
 const A_X = 760;
 const E_X = 890;
@@ -742,7 +693,7 @@ const Bite: React.FC = () => {
             text="she took of the fruit thereof, and did eat, and gave also unto her husband"
             r="GENESIS 3:6"
           />
-          <N from={BITE.die1 + 8} dur={84} text="And for the first time, light went out." />
+          <N from={BITE.die1 + 8} dur={126} text="And for the first time, light went out." />
           <V
             from={BITE.v2}
             dur={170}
@@ -915,8 +866,8 @@ const Where: React.FC = () => {
             rate={10}
             c="#ffffff"
           />
-          <N from={WHERE.n1} dur={90} text="He already knew." />
-          <N from={WHERE.n2} dur={110} text="He wanted them to come out." />
+          <N from={WHERE.n1} dur={96} text="He already knew." />
+          <N from={WHERE.n2 + 6} dur={118} text="He wanted them to come out." />
         </>
       }
     >
@@ -1137,15 +1088,15 @@ export const PROM = {
   n: 410,
   tag: 440,
 };
-const EVE_X = 820;
+const EVE_X = 870;
 const LINE = [
-  { x: 935, s: 0.3, c: G.adam },
-  { x: 1015, s: 0.28, c: G.eve },
-  { x: 1090, s: 0.3, c: G.adam },
-  { x: 1160, s: 0.27, c: G.eve },
-  { x: 1228, s: 0.29, c: G.adam },
+  { x: 985, s: 0.3, c: G.adam },
+  { x: 1058, s: 0.28, c: G.eve },
+  { x: 1128, s: 0.3, c: G.adam },
+  { x: 1195, s: 0.27, c: G.eve },
+  { x: 1260, s: 0.29, c: G.adam },
 ];
-const CHILD = { x: 1320, s: 0.34 };
+const CHILD = { x: 1350, s: 0.34 };
 const headTop = (s: number) => GROUND - 345 * s;
 const Promise_: React.FC = () => {
   const frame = useCurrentFrame();
@@ -1227,7 +1178,7 @@ const Promise_: React.FC = () => {
         showFruit={false}
       >
         <Serpent
-          x={1490 + recoil * 80}
+          x={1510 + recoil * 80}
           y={GROUND - 44 * 1.3}
           s={1.3}
           len={200}
@@ -1243,7 +1194,7 @@ const Promise_: React.FC = () => {
           )}
         />
         <Adam
-          x={EVE_X - 120}
+          x={EVE_X - 140}
           clothes="leaves"
           p={{
             slump: 0.5,
@@ -1437,7 +1388,7 @@ export const EAST = {
   pause: [190, 260] as [number, number],
   follow: 270,
 };
-const CHERUB = { x: 1470, y: GROUND, s: 0.95 };
+const CHERUB = { x: 1440, y: GROUND, s: 0.95 };
 // The cherub: the same build as the people, but taller, in a long robe, with
 // two layers of feathered wings. Calm, steady, watchful.
 const Cherub: React.FC = () => {
@@ -1495,7 +1446,17 @@ const Cherub: React.FC = () => {
   const hipY = y - 150 * s;
   return (
     <g>
-      <circle cx={x} cy={y - 260} r={300} fill={G.gold} opacity={0.05} />
+      <defs>
+        <radialGradient id="cherubGlow">
+          <stop offset="0%" stopColor={G.gold} stopOpacity={0.16} />
+          <stop offset="100%" stopColor={G.gold} stopOpacity={0} />
+        </radialGradient>
+        <radialGradient id="swordGlow">
+          <stop offset="0%" stopColor={G.amber} stopOpacity={0.22} />
+          <stop offset="100%" stopColor={G.amber} stopOpacity={0} />
+        </radialGradient>
+      </defs>
+      <circle cx={x} cy={y - 250} r={340} fill="url(#cherubGlow)" />
       {/* Wings behind the body */}
       {wings.map((w, i) => (
         <g key={i}>
@@ -1554,7 +1515,7 @@ const Cherub: React.FC = () => {
 };
 // The flaming sword "which turned every way": it turns in the air beside the
 // cherub's hand.
-const SWORD = { x: CHERUB.x - 270, y: GROUND - 190 };
+const SWORD = { x: CHERUB.x - 255, y: GROUND - 200 };
 const Sword: React.FC = () => {
   const frame = useCurrentFrame();
   const a = frame / 11;
@@ -1577,7 +1538,7 @@ const Sword: React.FC = () => {
   }
   return (
     <g>
-      <circle cx={cx} cy={cy} r={L + 40} fill={G.amber} opacity={0.08} />
+      <circle cx={cx} cy={cy} r={L + 90} fill="url(#swordGlow)" />
       {[1, 2, 3].map((i) => {
         const b = dir(a - i * 0.14);
         return (
@@ -1613,7 +1574,7 @@ const Sword: React.FC = () => {
 const East: React.FC = () => {
   const frame = useCurrentFrame();
   const wk = interpolate(frame, EAST.walk, [0, 1]);
-  const ax = 860 - 680 * wk;
+  const ax = 800 - 640 * wk;
   const ex = ax + 130;
   const moving = frame > EAST.walk[0] && frame < EAST.walk[1];
   return (
@@ -1627,7 +1588,7 @@ const East: React.FC = () => {
               <stop offset="100%" stopColor={G.mint} stopOpacity={0} />
             </radialGradient>
           </defs>
-          <circle cx={1770} cy={680} r={420} fill="url(#gateGlow)" />
+          <circle cx={1840} cy={680} r={420} fill="url(#gateGlow)" />
         </g>
       }
       over={
@@ -1645,9 +1606,9 @@ const East: React.FC = () => {
       <Tube c={G.skin} w={5}>
         <path d={`M -40 ${GROUND} L 1960 ${GROUND}`} />
       </Tube>
-      <Thorns k={0.8} xs={[60, 470, 1010, 1250]} />
+      <Thorns k={0.8} xs={[25, 1010]} />
       <Tree
-        x={1770}
+        x={1840}
         y={GROUND + 4}
         s={1.05}
         c={G.mint}
@@ -1771,7 +1732,7 @@ export const WhereAreYou: React.FC = () => (
       <Bed
         src="holy"
         from={T.where + WHERE.big - 10}
-        to={T.where + 720}
+        to={T.where + D.where}
         vol={0.3}
         fadeIn={20}
         fadeOut={40}

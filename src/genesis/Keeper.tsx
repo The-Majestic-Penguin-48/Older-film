@@ -12,6 +12,7 @@ import { Letterbox } from "../film/Overlays";
 import { Hud, ShadowSpark, Tag } from "../older/neon";
 import { Sheep } from "./creatures";
 import {
+  Bramble,
   clamp,
   ease,
   fizzOff,
@@ -37,12 +38,12 @@ import type { Pose } from "../film/Character";
 
 const D = {
   brothers: 600,
-  offerings: 720,
+  offerings: 770,
   door: 780,
-  field: 450,
+  field: 390,
   question: 600,
   mercy: 540,
-  seth: 630,
+  seth: 670,
   title: TITLE_DUR,
 };
 type Key = keyof typeof D;
@@ -144,24 +145,20 @@ const Cam: React.FC<{
   </g>
 );
 
-// Outside Eden: a low, slightly thorny ground line.
-const groundPath = (x0 = -40, x1 = 1960, k = 0.35) => {
-  const pts: string[] = [];
-  for (let x = x0, i = 0; x <= x1; x += 18, i++) {
-    const spike = i % 2 ? -(10 + random(`kg${i}`) * 22) * k : 0;
-    pts.push(`${x === x0 ? "M" : "L"} ${x} ${GROUND + spike}`);
-  }
-  return pts.join(" ");
-};
+// After Eden the ground grows thorns: a few bramble clumps along a smooth line.
+const BRAMBLES = [-700, -420, -150, -40, 1850, 2120, 2400, 2700];
 const Ground: React.FC<{ x0?: number; x1?: number; o?: number }> = ({
-  x0,
-  x1,
+  x0 = -40,
+  x1 = 1960,
   o = 1,
 }) => (
   <g opacity={o}>
     <Tube c={G.skin} w={5}>
-      <path d={groundPath(x0, x1)} />
+      <path d={`M ${x0} ${GROUND} L ${x1} ${GROUND}`} />
     </Tube>
+    {BRAMBLES.filter((bx) => bx > x0 + 40 && bx < x1 - 40).map((bx, i) => (
+      <Bramble key={bx} x={bx} y={GROUND} k={0.75} seed={`kb${i}`} />
+    ))}
   </g>
 );
 
@@ -414,6 +411,8 @@ const Altar: React.FC<{ x: number }> = ({ x }) => (
     <rect x={x - 62} y={GROUND - 86} width={124} height={40} rx={10} />
   </Tube>
 );
+// Offering smoke: soft strands that thin out and fade as they go. Abel's
+// rises straight up in a column of light; Cain's drifts low and sideways.
 const Smoke: React.FC<{
   x: number;
   y: number;
@@ -423,21 +422,66 @@ const Smoke: React.FC<{
   seed: string;
 }> = ({ x, y, c, o, up, seed }) => {
   const frame = useCurrentFrame();
-  const pts: string[] = [];
-  const len = up ? 520 : 200;
-  for (let i = 0; i <= 30; i++) {
-    const u = i / 30;
-    const px =
-      x +
-      Math.sin(u * 7 - frame / 8 + seed.length) * 16 * u +
-      (up ? 0 : u * u * 260);
-    const py = y - u * len * (up ? 1 : 0.45);
-    pts.push(`${i ? "L" : "M"} ${px.toFixed(1)} ${py.toFixed(1)}`);
-  }
+  if (o <= 0.001) return null;
+  const len = up ? 520 : 230;
+  const N = 36;
+  const strand = (k: number) => {
+    const pts: { x: number; y: number }[] = [];
+    for (let i = 0; i <= N; i++) {
+      const u = i / N;
+      pts.push({
+        x:
+          x +
+          (k - 1) * 8 * (1 - u) +
+          Math.sin(u * 6.5 - frame / 9 + seed.length + k * 2.1) * (6 + 18 * u) +
+          (up ? 0 : u * u * 280),
+        y: y - u * len * (up ? 1 : 0.42) - (up ? 0 : Math.sin(u * 3) * 10),
+      });
+    }
+    return pts;
+  };
+  const CH = 6;
   return (
-    <Tube c={c} w={3} o={o}>
-      <path d={pts.join(" ")} />
-    </Tube>
+    <g>
+      {up ? (
+        <g opacity={o}>
+          <defs>
+            <linearGradient id={`colx${seed}`} x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor={c} stopOpacity={0} />
+              <stop offset="50%" stopColor={c} stopOpacity={0.3} />
+              <stop offset="100%" stopColor={c} stopOpacity={0} />
+            </linearGradient>
+            <linearGradient id={`coly${seed}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#fff" stopOpacity={0.04} />
+              <stop offset="45%" stopColor="#fff" stopOpacity={0.45} />
+              <stop offset="88%" stopColor="#fff" stopOpacity={1} />
+              <stop offset="100%" stopColor="#fff" stopOpacity={0} />
+            </linearGradient>
+            <mask id={`colm${seed}`}>
+              <rect x={x - 200} y={0} width={400} height={y + 50} fill={`url(#coly${seed})`} />
+            </mask>
+          </defs>
+          {/* A soft shaft of light from above, widest at the top. */}
+          <path
+            d={`M ${x - 150} 0 L ${x + 150} 0 L ${x + 75} ${y + 50} L ${x - 75} ${y + 50} Z`}
+            fill={`url(#colx${seed})`}
+            mask={`url(#colm${seed})`}
+          />
+        </g>
+      ) : null}
+      {[0, 1, 2].map((k) => {
+        const pts = strand(k);
+        return new Array(CH).fill(0).map((_, j) => {
+          const seg = pts.slice((j * N) / CH, ((j + 1) * N) / CH + 1);
+          const u = j / CH;
+          return (
+            <Tube key={`${k}-${j}`} c={c} w={Math.max(1.5, 4 - u * 2.5)} o={o * (k === 1 ? 1 : 0.55) * Math.pow(1 - u, 1.2)}>
+              <path d={seg.map((q, i) => `${i ? "L" : "M"} ${q.x.toFixed(1)} ${q.y.toFixed(1)}`).join(" ")} />
+            </Tube>
+          );
+        });
+      })}
+    </g>
   );
 };
 const Offerings: React.FC = () => {
@@ -479,7 +523,7 @@ const Offerings: React.FC = () => {
             text="But unto Cain and to his offering he had not respect."
             r="GENESIS 4:5"
           />
-          <N from={OFF.v4 + 156} dur={84} text="God saw the heart behind each gift." />
+          <N from={OFF.v4 + 156} dur={124} text="God saw the heart behind each gift." />
         </>
       }
     >
@@ -680,6 +724,7 @@ const Door: React.FC = () => {
 // 4 The field. We never see it. A light goes out.
 // ----------------------------------------------------------------------------
 export const FIELD = { v: 20, cut: 230, flick: 296, out: 318 };
+const ease_ = (t: number) => t * t * (3 - 2 * t);
 const FieldScene: React.FC = () => {
   const frame = useCurrentFrame();
   if (frame >= FIELD.cut) {
@@ -688,9 +733,16 @@ const FieldScene: React.FC = () => {
     const blip = frame >= FIELD.flick && frame < FIELD.flick + 4 ? 0.15 : 1;
     return (
       <Stage vig="k4b">
+        {/* Abel's face, close: his light flickers once and goes out. */}
         <g opacity={o * blip}>
           <Tube c={ABEL} w={12}>
-            <path d="M 420 760 C 640 420 1280 420 1500 760" />
+            <circle cx={960} cy={560} r={230} />
+            <path d="M 960 330 Q 944 270 990 262 Q 1022 262 1010 296" />
+          </Tube>
+          {/* Eyes gently closed; a still mouth. */}
+          <Tube c={ABEL} w={9}>
+            <path d="M 842 548 Q 870 562 898 548 M 1022 548 Q 1050 562 1078 548" />
+            <path d="M 925 652 L 995 652" />
           </Tube>
         </g>
       </Stage>
@@ -711,7 +763,12 @@ const FieldScene: React.FC = () => {
         />
       }
     >
-      <Cam s={0.55} fx={960} fy={700}>
+      {/* A slow push-in as the brothers walk out into the field alone. */}
+      <Cam
+        s={0.55 + 0.3 * ease_(wk)}
+        fx={960 + (x + 65 - 960) * ease_(wk)}
+        fy={700 + 40 * ease_(wk)}
+      >
         <Ground x0={-900} x1={2800} />
         <Field x={300} />
         <Cain
@@ -875,9 +932,9 @@ const Mercy: React.FC = () => {
 export const SETH = {
   v1: 30,
   baby: 20,
-  pull: [280, 380] as [number, number],
-  lights: 330,
-  v2: 340,
+  pull: [320, 420] as [number, number],
+  lights: 370,
+  v2: 380,
 };
 // Families across the land, each with a light, and a thread of light rising
 // as they call on the LORD. None stand where Adam and Eve are.
@@ -914,7 +971,7 @@ const Seth: React.FC = () => {
           <Years
             value={yrs}
             pop={pop}
-            o={interpolate(frame, [0, 10, 560, 590], [0, 1, 1, 0], clamp)}
+            o={interpolate(frame, [0, 10, 610, 640], [0, 1, 1, 0], clamp)}
           />
           <V
             from={SETH.v1}
@@ -922,7 +979,7 @@ const Seth: React.FC = () => {
             text="For God, said she, hath appointed me another seed instead of Abel,"
             r="GENESIS 4:25"
           />
-          <N from={SETH.v1 + 232} dur={78} text="A new son. A new beginning." />
+          <N from={SETH.v1 + 232} dur={116} text="A new son. A new beginning." />
           <V
             from={SETH.v2}
             dur={260}
