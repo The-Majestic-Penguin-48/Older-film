@@ -1,4 +1,5 @@
-import { Composition, Folder } from "remotion";
+import { Composition, Folder, Still } from "remotion";
+import { Banner, ProfilePic } from "./brand/Brand";
 import { TestFilm } from "./TestFilm";
 import { Older, OLDER_DURATION } from "./older/Older";
 
@@ -6,7 +7,30 @@ export const RemotionRoot: React.FC = () => {
   return (
     <>
       <Folder name="Films">
-        <Composition id="Older" component={Older} durationInFrames={OLDER_DURATION} fps={30} width={1920} height={1080} />
+        <Composition
+          id="Older"
+          component={Older}
+          durationInFrames={OLDER_DURATION}
+          fps={30}
+          width={1920}
+          height={1080}
+        />
+      </Folder>
+      <Folder name="Brand">
+        <Still
+          id="ProfilePic"
+          component={ProfilePic}
+          width={800}
+          height={800}
+        />
+        <Still id="Banner" component={Banner} width={2560} height={1440} />
+        <Still
+          id="Banner-SafeArea"
+          component={Banner}
+          width={2560}
+          height={1440}
+          defaultProps={{ showSafeArea: true }}
+        />
       </Folder>
       <Composition
         id="TestFilm"
