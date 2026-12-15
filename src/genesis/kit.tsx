@@ -686,13 +686,13 @@ export const TitleSounds: React.FC<{ word: string; at: number }> = ({ word, at }
       {letters.map((f, i) => (
         <Sfx
           key={i}
-          src={`bell${1 + Math.round((i / Math.max(1, n - 1)) * 7)}`}
+          src={`n_bell${1 + Math.round((i / Math.max(1, n - 1)) * 7)}`}
           at={at + f}
           vol={0.2}
         />
       ))}
-      <Sfx src="gong" at={at + letters[n - 1] + 20} vol={0.35} />
-      <Sfx src="dim4" at={at + TITLE_OFF} vol={0.35} />
+      <Sfx src="n_end" at={at + letters[n - 1] + 20} vol={0.4} />
+      <Sfx src="n_fall4" at={at + TITLE_OFF} vol={0.3} />
     </>
   );
 };

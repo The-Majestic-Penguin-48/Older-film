@@ -410,18 +410,18 @@ export const VerticalCut: React.FC<{
         <Sequence from={endAt} durationInFrames={END_CARD} name="End card">
           <EndCard title={title} refText={refText} />
           <Bed
-            src="holy"
+            src="m_grace"
             from={0}
             to={END_CARD}
-            vol={0.3}
+            vol={0.42}
             fadeIn={10}
             fadeOut={30}
+            start={10}
           />
-          <Sfx src="bell2" at={8} vol={0.3} />
-          <Sfx src="bell5" at={34} vol={0.3} />
-          <Sfx src="stars" at={50} vol={0.3} />
-          <Sfx src="whoosh" at={60} vol={0.25} />
-          <Sfx src="bloom" at={62} vol={0.35} />
+          <Sfx src="n_bell2" at={8} vol={0.3} />
+          <Sfx src="n_bell5" at={34} vol={0.3} />
+          <Sfx src="n_stars" at={50} vol={0.28} />
+          <Sfx src="n_bloom" at={62} vol={0.35} />
         </Sequence>
       </AbsoluteFill>
     </LookContext.Provider>

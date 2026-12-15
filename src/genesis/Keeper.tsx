@@ -1277,107 +1277,91 @@ export const Keeper: React.FC = () => (
       })}
       <Letterbox />
 
-      {/* Beds: long, non-repeating (60 s each, events at random times) */}
-      <Bed src="bed_hum" from={0} to={T.field + FIELD.cut} vol={0.06} fadeIn={20} fadeOut={2} />
-      <Bed src="bed_field" from={0} to={T.door + 40} vol={0.5} fadeIn={20} fadeOut={40} />
+      {/* Score: melodic beds, all in D major / B minor (scripts/make-music.mjs) */}
+      <Bed src="m_wonder" from={0} to={T.offerings + OFF.beam - 10} vol={0.38} fadeIn={30} fadeOut={60} start={20} />
+      <Bed src="m_birds" from={0} to={T.door + 30} vol={0.24} fadeIn={20} fadeOut={40} />
       <Bed
-        src="bed_holy"
-        from={T.offerings + OFF.beam - 20}
-        to={T.offerings + OFF.fall}
-        vol={0.5}
+        src="m_grace"
+        from={T.offerings + OFF.beam - 30}
+        to={T.offerings + OFF.fall + 20}
+        vol={0.42}
         fadeIn={30}
         fadeOut={40}
+        start={10}
       />
       <Bed
-        src="bed_dread"
+        src="m_tension"
         from={T.offerings + OFF.fall}
         to={T.field + FIELD.cut}
-        vol={0.26}
+        vol={0.36}
         fadeIn={60}
         fadeOut={2}
       />
-      <Bed src="bed_dusk" from={T.door} to={T.field + 20} vol={0.45} fadeIn={40} fadeOut={20} />
+      <Bed src="m_crickets" from={T.door} to={T.field + 20} vol={0.26} fadeIn={40} fadeOut={20} />
+      <Bed src="m_birds" from={T.field} to={T.field + FIELD.cut} vol={0.2} fadeIn={20} fadeOut={2} start={30} />
+      {/* After the cut: nothing. Then crickets, alone, and a sad piano. */}
+      <Bed src="m_crickets" from={T.field + FIELD.out + 10} to={T.mercy + 30} vol={0.34} fadeIn={60} fadeOut={30} start={20} />
+      <Bed src="m_sorrow" from={T.question} to={T.mercy + MERCY.v2} vol={0.38} fadeIn={60} fadeOut={40} />
       <Bed
-        src="bed_field"
-        from={T.field}
-        to={T.field + FIELD.cut}
-        vol={0.42}
-        fadeIn={20}
-        fadeOut={2}
-        start={25}
-      />
-      {/* After the cut: nothing. Then only crickets, alone, into the question. */}
-      <Bed
-        src="bed_dusk"
-        from={T.field + FIELD.out + 10}
-        to={T.mercy + 30}
-        vol={0.62}
-        fadeIn={60}
-        fadeOut={30}
-        start={20}
-      />
-      <Bed src="bed_hum" from={T.question} to={T.title} vol={0.05} fadeIn={60} fadeOut={30} start={30} />
-      <Bed
-        src="bed_holy"
+        src="m_grace"
         from={T.mercy + MERCY.v2 - 20}
         to={T.title + TITLE_DUR - 4}
-        vol={0.5}
+        vol={0.44}
         fadeIn={60}
         fadeOut={90}
-        start={30}
+        start={40}
       />
 
-      {/* God's word: one shimmer, for His mercy */}
-      <Sfx src="shimmer3" at={T.mercy + MERCY.v2} vol={0.28} />
+      {/* God's word: one chord, for His mercy */}
+      <Sfx src="n_word4" at={T.mercy + MERCY.v2} vol={0.28} />
 
       {/* 1 Brothers: each son his own note */}
-      <Sfx src="pluck1" at={BRO.cain} vol={0.42} />
-      <Sfx src="pluck5" at={BRO.abel} vol={0.42} />
-      <Sfx src="tick" at={BRO.grow[0] + 30} vol={0.22} />
-      <Sfx src="grow" at={BRO.grow[0] + 120} vol={0.28} />
-      <Sfx src="bleat" at={BRO.grow[0] + 190} vol={0.42} />
-      <Sfx src="bell3" at={BRO.tags} vol={0.22} />
-      <Sfx src="bell5" at={BRO.tags + 20} vol={0.22} />
+      <Sfx src="n_pluck1" at={BRO.cain} vol={0.4} />
+      <Sfx src="n_pluck5" at={BRO.abel} vol={0.4} />
+      <Sfx src="tick" at={BRO.grow[0] + 30} vol={0.2} />
+      <Sfx src="n_grow" at={BRO.grow[0] + 120} vol={0.26} />
+      <Sfx src="bleat" at={BRO.grow[0] + 190} vol={0.38} />
+      <Sfx src="n_bell3" at={BRO.tags} vol={0.22} />
+      <Sfx src="n_bell5" at={BRO.tags + 20} vol={0.22} />
 
       {/* 2 Offerings */}
-      <Sfx src="pluck3" at={T.offerings + 30} vol={0.32} />
-      <Sfx src="bleat" at={T.offerings + OFF.v2 + 26} vol={0.36} />
-      <Sfx src="light" at={T.offerings + OFF.beam - 4} vol={0.48} />
-      <Sfx src="sorrow" at={T.offerings + OFF.fall} vol={0.42} />
+      <Sfx src="n_pluck3" at={T.offerings + 30} vol={0.3} />
+      <Sfx src="bleat" at={T.offerings + OFF.v2 + 26} vol={0.32} />
+      <Sfx src="n_light" at={T.offerings + OFF.beam - 4} vol={0.5} />
+      <Sfx src="n_sorrow" at={T.offerings + OFF.fall} vol={0.34} />
 
-      {/* 3 The door: the Shadow's breath as its eyes open; one heartbeat as
-          it creeps to him; a dark thump as it sinks into him */}
-      <Sfx src="shadow" at={T.door + DOOR.eyes - 10} vol={0.5} />
-      <Sfx src="heart" at={T.door + DOOR.creep[0]} vol={0.45} />
-      <Sfx src="sinkin" at={T.door + DOOR.merge[1] - 40} vol={0.55} />
+      {/* 3 The door: two low notes as the Shadow's eyes open; one heartbeat
+          as it creeps to him; a dark chord as it sinks into him */}
+      <Sfx src="n_shadow" at={T.door + DOOR.eyes} vol={0.4} />
+      <Sfx src="heart" at={T.door + DOOR.creep[0]} vol={0.4} />
+      <Sfx src="n_sinkin" at={T.door + DOOR.merge[1] - 40} vol={0.42} />
 
-      {/* 4 The field: footsteps, rising tension, a cut to black on one
-          dull thud, then a single fizz as Abel's light goes out */}
-      <Sfx src="steps" at={T.field + 10} vol={0.3} />
-      <Sfx src="steps" at={T.field + 110} vol={0.24} />
-      <Sfx src="tension" at={T.field + FIELD.stop} vol={0.32} />
-      <Sfx src="thud" at={T.field + FIELD.cut} vol={0.55} />
-      <Sfx src="blip" at={T.field + FIELD.flick} vol={0.26} />
-      <Sfx src="fizz" at={T.field + FIELD.out} vol={0.7} />
+      {/* 4 The field: footsteps, a low swell, a cut to black on one dull
+          thud, then Abel's light goes out on two soft notes */}
+      <Sfx src="steps" at={T.field + 10} vol={0.28} />
+      <Sfx src="steps" at={T.field + 110} vol={0.22} />
+      <Sfx src="n_tension" at={T.field + FIELD.stop} vol={0.34} />
+      <Sfx src="thud" at={T.field + FIELD.cut} vol={0.5} />
+      <Sfx src="n_out" at={T.field + FIELD.flick} vol={0.34} />
 
       {/* 5 The question */}
-      <Sfx src="swell" at={T.question + Q.v1 - 20} vol={0.32} />
-      <Sfx src="heart" at={T.question + Q.cry} vol={0.45} />
+      <Sfx src="n_word1" at={T.question + Q.v1 - 10} vol={0.28} />
+      <Sfx src="heart" at={T.question + Q.cry} vol={0.4} />
 
       {/* 6 Mercy */}
-      <Sfx src="chime" at={T.mercy + MERCY.mark} vol={0.45} />
-      <Sfx src="dawn" at={T.mercy + MERCY.look} vol={0.32} />
+      <Sfx src="n_chime" at={T.mercy + MERCY.mark} vol={0.34} />
+      <Sfx src="n_dawn" at={T.mercy + MERCY.look} vol={0.3} />
 
       {/* 7 Seth: a baby, then homes light up across the land with one
           rising harp */}
-      <Sfx src="pluck6" at={T.seth + SETH.baby} vol={0.32} />
+      <Sfx src="n_pluck6" at={T.seth + SETH.baby} vol={0.3} />
       <Sfx
         src="harp"
         at={T.seth + Math.floor(Math.min(...HOMES.map((h) => h.at)))}
-        vol={0.36}
+        vol={0.3}
       />
-      <Sfx src="bloom" at={T.seth + SETH.v2 + 60} vol={0.38} />
-      <Sfx src="swell" at={T.title - 70} vol={0.28} />
+      <Sfx src="n_bloom" at={T.seth + SETH.v2 + 60} vol={0.34} />
+      <Sfx src="n_swell" at={T.title - 70} vol={0.26} />
 
       {/* Title */}
       <TitleSounds word="KEEPER." at={T.title} />

@@ -1686,62 +1686,60 @@ export const WhereAreYou: React.FC = () => (
       })}
       <Letterbox />
 
-      {/* Beds: long, non-repeating (60 s each, events at random times) */}
-      <Bed src="bed_garden" from={0} to={T.bite + BITE.eat} vol={0.48} fadeIn={20} fadeOut={6} start={12} />
-      <Bed src="bed_holy" from={0} to={T.serpent + 40} vol={0.42} fadeIn={30} fadeOut={60} />
-      <Bed src="bed_hum" from={0} to={T.title} vol={0.06} fadeIn={20} fadeOut={30} />
-      <Bed src="bed_dread" from={T.serpent + 20} to={T.bite + BITE.eat} vol={0.28} fadeIn={80} fadeOut={4} />
-      <Bed src="bed_night" from={T.bite + BITE.die1 - 10} to={T.where + 20} vol={0.42} fadeIn={40} fadeOut={30} />
-      <Bed src="bed_wind" from={T.where} to={T.where + WHERE.big} vol={0.5} fadeIn={40} fadeOut={30} />
-      <Bed src="bed_holy" from={T.where + WHERE.big - 10} to={T.where + D.where} vol={0.45} fadeIn={20} fadeOut={40} start={20} />
-      <Bed src="bed_dread" from={T.cost} to={T.promise + PROM.child} vol={0.28} fadeIn={30} fadeOut={30} start={30} />
-      <Bed src="bed_holy" from={T.promise + PROM.child - 10} to={T.title + TITLE_DUR - 4} vol={0.52} fadeIn={30} fadeOut={90} start={40} />
-      <Bed src="bed_flame" from={T.east} to={T.title} vol={0.45} fadeIn={20} fadeOut={30} />
+      {/* Score: melodic beds, all in D major / B minor (scripts/make-music.mjs) */}
+      <Bed src="m_grace" from={0} to={T.serpent + 60} vol={0.4} fadeIn={30} fadeOut={90} />
+      <Bed src="m_birds" from={0} to={T.bite + BITE.eat} vol={0.3} fadeIn={20} fadeOut={6} />
+      <Bed src="m_tension" from={T.serpent + 20} to={T.bite + BITE.eat} vol={0.36} fadeIn={90} fadeOut={4} />
+      <Bed src="m_void" from={T.bite + BITE.eat - 4} to={T.bite + BITE.die1 + 30} vol={0.34} fadeIn={24} fadeOut={30} start={8} />
+      <Bed src="m_crickets" from={T.bite + BITE.die1 - 10} to={T.where + 20} vol={0.3} fadeIn={40} fadeOut={30} />
+      <Bed src="m_sorrow" from={T.bite + BITE.die3} to={T.where + WHERE.big} vol={0.4} fadeIn={60} fadeOut={30} />
+      <Bed src="m_grace" from={T.where + WHERE.big - 10} to={T.where + D.where + 10} vol={0.4} fadeIn={30} fadeOut={30} start={30} />
+      <Bed src="m_sorrow" from={T.cost} to={T.promise + PROM.child} vol={0.4} fadeIn={30} fadeOut={30} start={40} />
+      <Bed src="m_grace" from={T.promise + PROM.child - 10} to={T.title + TITLE_DUR - 4} vol={0.45} fadeIn={30} fadeOut={90} start={55} />
 
-      {/* God's word: one shimmer, for the promise */}
-      <Sfx src="shimmer3" at={T.promise + PROM.v} vol={0.28} />
+      {/* God's word: one chord, for the promise */}
+      <Sfx src="n_word2" at={T.promise + PROM.v} vol={0.28} />
       {/* 1 Bright */}
-      <Sfx src="chirp" at={20} vol={0.32} />
-      <Sfx src="wings" at={110} vol={0.32} />
+      <Sfx src="chirp" at={20} vol={0.3} />
+      <Sfx src="wings" at={110} vol={0.3} />
       {/* 2 Rule: one clear note as the ring closes round the tree */}
-      <Sfx src="bell4" at={T.rule + 40} vol={0.28} />
+      <Sfx src="n_bell4" at={T.rule + 40} vol={0.28} />
       {/* 3 Serpent */}
-      <Sfx src="hiss" at={T.serpent + SERP.emerge[0] + 30} vol={0.45} />
-      <Sfx src="tension" at={T.serpent + SERP.glow[1] - 100} vol={0.3} />
-      {/* 4 Bite: then silence, then the first lights ever to die (a falling line) */}
-      <Sfx src="bite" at={T.bite + BITE.eat} vol={0.9} />
-      <Sfx src="bite" at={T.bite + BITE.adamEat} vol={0.65} />
-      <Sfx src="heart" at={T.bite + BITE.adamEat + 20} vol={0.5} />
-      <Sfx src="dim1" at={T.bite + BITE.die1} vol={0.5} />
-      <Sfx src="dim2" at={T.bite + BITE.die2} vol={0.46} />
-      <Sfx src="dim3" at={T.bite + BITE.die3} vol={0.46} />
-      <Sfx src="sorrow" at={T.bite + BITE.v2 + 20} vol={0.42} />
-      <Sfx src="grow" at={T.bite + BITE.leaves} vol={0.2} />
+      <Sfx src="hiss" at={T.serpent + SERP.emerge[0] + 30} vol={0.3} />
+      <Sfx src="n_tension" at={T.serpent + SERP.glow[1] - 100} vol={0.36} />
+      {/* 4 Bite: then the first lights ever to die (a falling line) */}
+      <Sfx src="bite" at={T.bite + BITE.eat} vol={0.8} />
+      <Sfx src="bite" at={T.bite + BITE.adamEat} vol={0.6} />
+      <Sfx src="heart" at={T.bite + BITE.adamEat + 20} vol={0.45} />
+      <Sfx src="n_fall1" at={T.bite + BITE.die1} vol={0.36} />
+      <Sfx src="n_fall2" at={T.bite + BITE.die2} vol={0.34} />
+      <Sfx src="n_fall3" at={T.bite + BITE.die3} vol={0.34} />
+      <Sfx src="n_sorrow" at={T.bite + BITE.v2 + 20} vol={0.34} />
+      <Sfx src="n_grow" at={T.bite + BITE.leaves} vol={0.18} />
       {/* 5 Where art thou? */}
-      <Sfx src="rustle" at={T.where + WHERE.hide[0]} vol={0.45} />
-      <Sfx src="steps" at={T.where + WHERE.walk[0] + 20} vol={0.42} />
-      <Sfx src="steps" at={T.where + WHERE.walk[0] + 150} vol={0.34} />
-      <Sfx src="light" at={T.where + WHERE.big} vol={0.45} />
-      <Sfx src="dawn" at={T.where + WHERE.rise[0]} vol={0.32} />
-      {/* 6 Cost: blame; the lights go out in one long fall, not note by note */}
-      <Sfx src="whoosh" at={T.cost + COST.blame1} vol={0.28} />
-      <Sfx src="thud" at={T.cost + COST.blame2 + 10} vol={0.32} />
-      <Sfx src="dim4" at={T.cost + COST.dark[0]} vol={0.42} />
-      <Sfx src="boom" at={T.cost + COST.dark[5]} vol={0.32} />
-      <Sfx src="thorns" at={T.cost + COST.thorns[0]} vol={0.45} />
+      <Sfx src="rustle" at={T.where + WHERE.hide[0]} vol={0.4} />
+      <Sfx src="steps" at={T.where + WHERE.walk[0] + 20} vol={0.4} />
+      <Sfx src="steps" at={T.where + WHERE.walk[0] + 150} vol={0.32} />
+      <Sfx src="n_word3" at={T.where + WHERE.big} vol={0.36} />
+      <Sfx src="n_dawn" at={T.where + WHERE.rise[0]} vol={0.3} />
+      {/* 6 Cost: blame; the lights go out */}
+      <Sfx src="thud" at={T.cost + COST.blame2 + 10} vol={0.3} />
+      <Sfx src="n_fall4" at={T.cost + COST.dark[0]} vol={0.36} />
+      <Sfx src="n_dark" at={T.cost + COST.dark[5]} vol={0.4} />
+      <Sfx src="n_thorns" at={T.cost + COST.thorns[0]} vol={0.36} />
       {/* 7 Promise */}
-      <Sfx src="hiss" at={T.promise + PROM.recoil} vol={0.3} />
+      <Sfx src="hiss" at={T.promise + PROM.recoil} vol={0.24} />
       {PROM.gens.map((g, i) => (
-        <Sfx key={g} src={`pluck${i + 1}`} at={T.promise + g} vol={0.28} />
+        <Sfx key={g} src={`n_pluck${i + 1}`} at={T.promise + g} vol={0.3} />
       ))}
-      <Sfx src="chime" at={T.promise + PROM.child} vol={0.45} />
-      <Sfx src="bloom" at={T.promise + PROM.child + 24} vol={0.38} />
+      <Sfx src="n_chime" at={T.promise + PROM.child} vol={0.36} />
+      <Sfx src="n_bloom" at={T.promise + PROM.child + 24} vol={0.34} />
       {/* 8 Grace */}
-      <Sfx src="cloth" at={T.grace + GRACE.coat - 8} vol={0.48} />
-      <Sfx src="bell5" at={T.grace + GRACE.coat + 30} vol={0.2} />
+      <Sfx src="cloth" at={T.grace + GRACE.coat - 8} vol={0.42} />
+      <Sfx src="n_bell5" at={T.grace + GRACE.coat + 30} vol={0.22} />
       {/* 9 East */}
-      <Sfx src="bigwings" at={T.east + 8} vol={0.38} />
-      <Sfx src="swell" at={T.title - 70} vol={0.3} />
+      <Sfx src="bigwings" at={T.east + 8} vol={0.34} />
+      <Sfx src="n_swell" at={T.title - 70} vol={0.28} />
       {/* Title */}
       <TitleSounds word="WHERE ARE YOU?" at={T.title} />
     </AbsoluteFill>

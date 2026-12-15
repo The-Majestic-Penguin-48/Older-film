@@ -1006,65 +1006,61 @@ export const LetThereBe: React.FC = () => (
       })}
       <Letterbox />
 
-      {/* Beds: long, non-repeating (60 s each, events at random times) */}
-      <Bed src="bed_deep" from={0} to={T.light + LIGHT.flash + 10} vol={0.38} fadeIn={40} fadeOut={8} />
-      <Bed src="bed_holy" from={T.light + 40} to={T.day5 + 30} vol={0.5} fadeIn={60} fadeOut={60} />
-      <Bed src="bed_hum" from={T.light + LIGHT.flash} to={T.title} vol={0.06} fadeIn={30} fadeOut={30} />
-      <Bed src="bed_sea" from={T.day2 + DAY2.split[0]} to={T.day3 + 60} vol={0.18} fadeIn={60} fadeOut={40} />
-      <Bed src="bed_wind" from={T.day3} to={T.day4 + 30} vol={0.2} fadeIn={60} fadeOut={40} start={25} />
-      <Bed src="bed_sea" from={T.day5} to={T.day6 + 10} vol={0.2} fadeIn={40} fadeOut={30} start={30} />
-      <Bed src="bed_wind" from={T.day6} to={T.adam + 60} vol={0.34} />
-      <Bed src="bed_holy" from={T.adam + 20} to={T.eden + 40} vol={0.6} fadeIn={80} fadeOut={40} start={20} />
-      <Bed src="bed_garden" from={T.eden} to={T.rest + 200} vol={0.42} fadeIn={30} fadeOut={60} />
-      <Bed src="bed_holy" from={T.rest} to={T.title + TITLE_DUR - 4} vol={0.45} fadeIn={60} fadeOut={90} start={40} />
+      {/* Score: melodic beds, all in D major (see scripts/make-music.mjs).
+          No hum, no noise, no air: just music, and creatures once made. */}
+      <Bed src="m_void" from={0} to={T.light + LIGHT.flash + 6} vol={0.5} fadeIn={40} fadeOut={6} />
+      <Bed src="m_wonder" from={T.light + LIGHT.flash + 30} to={T.adam + 40} vol={0.44} fadeIn={90} fadeOut={90} />
+      <Bed src="m_birds" from={T.day5 + DAY5.birds + 20} to={T.day6 + 60} vol={0.22} fadeIn={40} fadeOut={40} />
+      <Bed src="m_grace" from={T.adam} to={T.title + TITLE_DUR - 4} vol={0.4} fadeIn={90} fadeOut={90} />
+      <Bed src="m_birds" from={T.eden} to={T.rest + 200} vol={0.24} fadeIn={40} fadeOut={60} start={25} />
 
-      {/* God's first word: one shimmer. After that, the light says it. */}
-      <Sfx src="shimmer1" at={verseAt("deep", DEEP.v1)} vol={0.3} />
+      {/* God's first word */}
+      <Sfx src="n_word1" at={verseAt("deep", DEEP.v1)} vol={0.3} />
       {/* The days of creation climb a bell scale, one note per day; the
           seventh day (rest) takes the seventh note. */}
-      <Sfx src="bell1" at={T.light + LIGHT.v3} vol={0.28} />
-      <Sfx src="bell2" at={T.day2 + 4} vol={0.28} />
-      <Sfx src="bell3" at={T.day3 + 4} vol={0.28} />
-      <Sfx src="bell4" at={T.day4 + 4} vol={0.28} />
-      <Sfx src="bell5" at={T.day5 + 4} vol={0.28} />
-      <Sfx src="bell6" at={T.day6 + 4} vol={0.28} />
-      <Sfx src="bell7" at={T.rest + 4} vol={0.26} />
+      <Sfx src="n_bell1" at={T.light + LIGHT.v3} vol={0.3} />
+      <Sfx src="n_bell2" at={T.day2 + 4} vol={0.3} />
+      <Sfx src="n_bell3" at={T.day3 + 4} vol={0.3} />
+      <Sfx src="n_bell4" at={T.day4 + 4} vol={0.3} />
+      <Sfx src="n_bell5" at={T.day5 + 4} vol={0.3} />
+      <Sfx src="n_bell6" at={T.day6 + 4} vol={0.3} />
+      <Sfx src="n_bell7" at={T.rest + 4} vol={0.28} />
       {/* 1-2 The deep, then light */}
-      <Sfx src="whoosh" at={T.deep + DEEP.glide[0] + 10} vol={0.35} />
-      <Sfx src="light" at={T.light + LIGHT.flash - 4} vol={0.9} />
+      <Sfx src="n_glide" at={T.deep + DEEP.glide[0] + 10} vol={0.32} />
+      <Sfx src="n_light" at={T.light + LIGHT.flash - 4} vol={0.75} />
       {/* 3 Day 2: the waters part */}
-      <Sfx src="splash" at={T.day2 + DAY2.split[0] + 6} vol={0.45} />
+      <Sfx src="splash" at={T.day2 + DAY2.split[0] + 6} vol={0.4} />
       {/* 4 Day 3: land rises, grass, then each tree plucks the next harp note */}
-      <Sfx src="rumble" at={T.day3 + DAY3.rise[0] - 6} vol={0.4} />
-      <Sfx src="grow" at={T.day3 + DAY3.grass} vol={0.3} />
+      <Sfx src="n_rise" at={T.day3 + DAY3.rise[0] - 6} vol={0.4} />
+      <Sfx src="n_grow" at={T.day3 + DAY3.grass} vol={0.3} />
       {TREES3.map((_, i) => (
-        <Sfx key={`t${i}`} src={`pluck${i + 1}`} at={T.day3 + DAY3.trees + i * 18} vol={0.36} />
+        <Sfx key={`t${i}`} src={`n_pluck${i + 1}`} at={T.day3 + DAY3.trees + i * 18} vol={0.36} />
       ))}
       {/* 5 Day 4: sun, moon, stars */}
-      <Sfx src="dawn" at={T.day4 + DAY4.sun - 20} vol={0.4} />
-      <Sfx src="ding" at={T.day4 + DAY4.moon} vol={0.28} />
-      <Sfx src="stars" at={T.day4 + DAY4.stars} vol={0.36} />
+      <Sfx src="n_dawn" at={T.day4 + DAY4.sun - 20} vol={0.36} />
+      <Sfx src="n_ding" at={T.day4 + DAY4.moon} vol={0.28} />
+      <Sfx src="n_stars" at={T.day4 + DAY4.stars} vol={0.3} />
       {/* 6 Day 5: water and wings */}
-      <Sfx src="splash" at={T.day5 + DAY5.fish} vol={0.36} />
-      <Sfx src="wings" at={T.day5 + DAY5.birds} vol={0.45} />
-      <Sfx src="chirp" at={T.day5 + DAY5.buddy + 4} vol={0.38} />
+      <Sfx src="splash" at={T.day5 + DAY5.fish} vol={0.32} />
+      <Sfx src="wings" at={T.day5 + DAY5.birds} vol={0.4} />
+      <Sfx src="chirp" at={T.day5 + DAY5.buddy + 4} vol={0.34} />
       {/* 7 Day 6: each animal knocks a wooden note, low (elephant) to high
           (rabbit): a different instrument from the trees' harp */}
       {DAY6.animals.map((f, i) => (
-        <Sfx key={`a${i}`} src={`wood${i + 1}`} at={T.day6 + f} vol={0.42} />
+        <Sfx key={`a${i}`} src={`wood${i + 1}`} at={T.day6 + f} vol={0.4} />
       ))}
-      <Sfx src="bleat" at={T.day6 + DAY6.animals[3] + 16} vol={0.45} />
+      <Sfx src="bleat" at={T.day6 + DAY6.animals[3] + 16} vol={0.4} />
       {/* 8 Adam */}
-      <Sfx src="sparkle" at={T.adam + ADAM.dust + 10} vol={0.25} />
-      <Sfx src="breath" at={T.adam + ADAM.breath - 6} vol={0.75} />
-      <Sfx src="bloom" at={T.adam + ADAM.alive - 6} vol={0.4} />
+      <Sfx src="n_sparkle" at={T.adam + ADAM.dust + 10} vol={0.25} />
+      <Sfx src="n_breath" at={T.adam + ADAM.breath - 6} vol={0.45} />
+      <Sfx src="n_bloom" at={T.adam + ADAM.alive - 6} vol={0.38} />
       {/* 9 Eve */}
-      <Sfx src="breath" at={T.eve + EVE.alive - 50} vol={0.5} />
-      <Sfx src="tink2" at={T.eve + EVE.alive + 6} vol={0.3} />
+      <Sfx src="n_breath" at={T.eve + EVE.alive - 50} vol={0.36} />
+      <Sfx src="n_chime" at={T.eve + EVE.alive + 6} vol={0.3} />
       {/* 10-11 Eden and rest */}
-      <Sfx src="tink1" at={T.eden + EDEN.tags} vol={0.28} />
-      <Sfx src="chime" at={T.eden + EDEN.v + 90} vol={0.32} />
-      <Sfx src="swell" at={T.title - 70} vol={0.3} />
+      <Sfx src="n_bell8" at={T.eden + EDEN.tags} vol={0.24} />
+      <Sfx src="n_chime" at={T.eden + EDEN.v + 90} vol={0.26} />
+      <Sfx src="n_swell" at={T.title - 70} vol={0.28} />
       {/* Title */}
       <TitleSounds word="LET THERE BE." at={T.title} />
     </AbsoluteFill>

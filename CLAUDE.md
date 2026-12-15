@@ -75,11 +75,12 @@ Never copy another channel's characters, designs or thumbnails. Everything here 
 
 ## SOUND
 - Every film has sound effects, and every sound effect is generated in code, so it's safe to use on YouTube. No downloaded or library sounds, and no copyrighted music.
-- Sounds are synthesised by `scripts/make-sfx.mjs` (run `npm run sfx`) into `public/sfx/*.wav`, then placed with `<Audio>` from `@remotion/media` inside `<Sequence>`s.
-- To add a new sound, add a new generator to that script. Don't download one.
-- Neon gets its own sounds: a low electric hum under every scene, a buzz-click when tubes switch on, and a fizz when they die.
-- Keep a quiet ambient bed under every scene, and sync hits exactly to the action.
-- Never lean on one sound. No one-shot should play more than about twice in a film (beds excepted). When things appear in a row, use a pitched family (`bell1`–`bell8`, `pluck1`–`pluck6`, `dim1`–`dim4`) so the row plays a melody instead of a repeat. Give each kind of event its own sound (wings, splash, footsteps, rustle...). Don't put a sound on every verse.
+- Sound effects are synthesised by `scripts/make-sfx.mjs` (`npm run sfx`) and the musical score by `scripts/make-music.mjs` (`npm run music`), into `public/sfx/*.wav`, then placed with `<Audio>` from `@remotion/media` inside `<Sequence>`s (`Bed` for loops, `Sfx` for one-shots in `src/film/audio.tsx`).
+- To add a new sound, add a new generator to one of those scripts. Don't download one.
+- **The score is melodic, not noise.** Beds are gentle tuned music (`m_wonder`, `m_grace`, `m_void`, `m_sorrow`, `m_tension`, plus pure-tone `m_birds` / `m_crickets`). Everything is in D major (sad or tense scenes in B minor, the same notes), so every bell, pluck and chord fits with every bed.
+- NEVER use noise beds, electric hum, drones with vibrato, pitch glides, detuned or beating voices, or "ah" choir pads: they read as static, whirring or UFO sounds. The old `bed_*`, `dim*`, `light`, `tension`, `swell`, `gong` sounds in `make-sfx.mjs` are retired.
+- Keep a quiet bed under every scene, and sync hits exactly to the action. Final mix is normalised to -16 LUFS.
+- Never lean on one sound. No one-shot should play more than about twice in a film (beds excepted). When things appear in a row, use a pitched family (`n_bell1`–`n_bell8`, `n_pluck1`–`n_pluck6`, `n_fall1`–`n_fall4`, `wood1`–`wood6`) so the row plays a melody instead of a repeat. Give each kind of event its own sound (wings, splash, footsteps, rustle...). Don't put a sound on every verse.
 
 ## TITLE CARD
 - The last 12 seconds of every film.
