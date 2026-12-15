@@ -33,14 +33,16 @@ export const Glow: React.FC<{
   near?: number;
   far?: number;
   boost?: number;
-}> = ({ id = "glow", near = 3.5, far = 13, boost = 1 }) => (
+  w?: number;
+  h?: number;
+}> = ({ id = "glow", near = 3.5, far = 13, boost = 1, w = W, h = H }) => (
   <filter
     id={id}
     filterUnits="userSpaceOnUse"
     x={-60}
     y={-60}
-    width={W + 120}
-    height={H + 120}
+    width={w + 120}
+    height={h + 120}
   >
     <feGaussianBlur in="SourceGraphic" stdDeviation={near} result="b1" />
     <feGaussianBlur in="SourceGraphic" stdDeviation={far} result="b2" />

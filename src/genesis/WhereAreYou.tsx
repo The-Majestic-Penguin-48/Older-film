@@ -1691,10 +1691,10 @@ export const WhereAreYou: React.FC = () => (
       <Bed
         src="holy"
         from={T.promise + PROM.fall[1] - 10}
-        to={T.title + 10}
+        to={T.title + TITLE_DUR - 4}
         vol={0.36}
         fadeIn={30}
-        fadeOut={30}
+        fadeOut={90}
       />
       <Bed
         src="flame"

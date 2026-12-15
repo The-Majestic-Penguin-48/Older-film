@@ -1099,14 +1099,14 @@ export const LetThereBe: React.FC = () => (
       <Letterbox />
 
       {/* Beds */}
-      <Bed src="deep" from={0} to={T.light + LIGHT.flash + 10} vol={0.55} fadeIn={40} fadeOut={8} />
+      <Bed src="deep" from={0} to={T.light + LIGHT.flash + 10} vol={0.3} fadeIn={40} fadeOut={8} />
       <Bed src="holy" from={T.light + 40} to={T.day2 + 30} vol={0.4} fadeIn={60} fadeOut={40} />
       <Bed src="neonhum" from={T.light + LIGHT.flash} to={T.title} vol={0.1} fadeIn={30} fadeOut={30} />
       <Bed src="sea" from={T.day2 + DAY2.split[0]} to={T.day6} vol={0.32} fadeIn={40} fadeOut={20} />
       <Bed src="wind" from={T.day6} to={T.adam + 60} vol={0.25} />
       <Bed src="holy" from={T.adam + 20} to={T.eden + 40} vol={0.42} fadeIn={80} fadeOut={40} />
       <Bed src="garden" from={T.eden} to={T.rest + 200} vol={0.34} fadeIn={30} fadeOut={60} />
-      <Bed src="holy" from={T.rest} to={T.title + 10} vol={0.3} fadeIn={60} fadeOut={30} />
+      <Bed src="holy" from={T.rest} to={T.title + TITLE_DUR - 4} vol={0.3} fadeIn={60} fadeOut={90} />
 
       {/* Every verse arrives with a soft shimmer */}
       {[

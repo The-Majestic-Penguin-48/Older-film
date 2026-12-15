@@ -88,7 +88,7 @@ export const Asterisk: React.FC<{
   </Tube>
 );
 
-const Vignette: React.FC<{ id: string; w: number; h: number }> = ({
+export const Vignette: React.FC<{ id: string; w: number; h: number }> = ({
   id,
   w,
   h,

@@ -1,5 +1,6 @@
 import { Composition, Folder, Still } from "remotion";
 import { Banner, ProfilePic } from "./brand/Brand";
+import { MinistriesBanner, MinistriesPic } from "./brand/Ministries";
 import { OlderThumbnail } from "./older/Thumbnail";
 import { TestFilm } from "./TestFilm";
 import { Older, OLDER_DURATION } from "./older/Older";
@@ -8,6 +9,14 @@ import { GenesisLab } from "./genesis/Lab";
 import { LetThereBe, LET_THERE_BE_DURATION } from "./genesis/LetThereBe";
 import { WhereAreYou, WHERE_ARE_YOU_DURATION } from "./genesis/WhereAreYou";
 import { Keeper, KEEPER_DURATION } from "./genesis/Keeper";
+import {
+  KeeperShort,
+  KEEP_SHORT_DURATION,
+  LetThereBeShort,
+  LTB_SHORT_DURATION,
+  WAY_SHORT_DURATION,
+  WhereAreYouShort,
+} from "./genesis/Shorts";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -31,10 +40,62 @@ export const RemotionRoot: React.FC = () => {
         />
       </Folder>
       <Folder name="Lab">
-        <Composition id="LetThereBe" component={LetThereBe} durationInFrames={LET_THERE_BE_DURATION} fps={30} width={1920} height={1080} />
-        <Composition id="WhereAreYou" component={WhereAreYou} durationInFrames={WHERE_ARE_YOU_DURATION} fps={30} width={1920} height={1080} />
-        <Composition id="Keeper" component={Keeper} durationInFrames={KEEPER_DURATION} fps={30} width={1920} height={1080} />
-        <Composition id="GenesisLab" component={GenesisLab} durationInFrames={60} fps={30} width={1920} height={1080} />
+        <Composition
+          id="LetThereBe"
+          component={LetThereBe}
+          durationInFrames={LET_THERE_BE_DURATION}
+          fps={30}
+          width={1920}
+          height={1080}
+        />
+        <Composition
+          id="WhereAreYou"
+          component={WhereAreYou}
+          durationInFrames={WHERE_ARE_YOU_DURATION}
+          fps={30}
+          width={1920}
+          height={1080}
+        />
+        <Composition
+          id="Keeper"
+          component={Keeper}
+          durationInFrames={KEEPER_DURATION}
+          fps={30}
+          width={1920}
+          height={1080}
+        />
+        <Composition
+          id="LetThereBe-Short"
+          component={LetThereBeShort}
+          durationInFrames={LTB_SHORT_DURATION}
+          fps={30}
+          width={1080}
+          height={1920}
+        />
+        <Composition
+          id="WhereAreYou-Short"
+          component={WhereAreYouShort}
+          durationInFrames={WAY_SHORT_DURATION}
+          fps={30}
+          width={1080}
+          height={1920}
+        />
+        <Composition
+          id="Keeper-Short"
+          component={KeeperShort}
+          durationInFrames={KEEP_SHORT_DURATION}
+          fps={30}
+          width={1080}
+          height={1920}
+        />
+        <Composition
+          id="GenesisLab"
+          component={GenesisLab}
+          durationInFrames={60}
+          fps={30}
+          width={1920}
+          height={1080}
+        />
       </Folder>
       <Folder name="Brand">
         <Still
@@ -44,15 +105,24 @@ export const RemotionRoot: React.FC = () => {
           height={720}
         />
         <Still
-          id="ProfilePic"
+          id="Footnotes-ProfilePic"
           component={ProfilePic}
           width={800}
           height={800}
         />
-        <Still id="Banner" component={Banner} width={2560} height={1440} />
+        <Still id="Footnotes-Banner" component={Banner} width={2560} height={1440} />
+        <Still
+          id="Footnotes-Banner-SafeArea"
+          component={Banner}
+          width={2560}
+          height={1440}
+          defaultProps={{ showSafeArea: true }}
+        />
+        <Still id="ProfilePic" component={MinistriesPic} width={800} height={800} />
+        <Still id="Banner" component={MinistriesBanner} width={2560} height={1440} />
         <Still
           id="Banner-SafeArea"
-          component={Banner}
+          component={MinistriesBanner}
           width={2560}
           height={1440}
           defaultProps={{ showSafeArea: true }}
