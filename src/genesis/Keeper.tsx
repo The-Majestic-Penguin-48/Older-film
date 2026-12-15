@@ -9,7 +9,7 @@ import {
 import { Bed, Sfx } from "../film/audio";
 import { CHANNEL_LOOK, LookContext } from "../film/looks";
 import { Letterbox } from "../film/Overlays";
-import { Hud, ShadowSpark, Tag } from "../older/neon";
+import { Hud, Tag } from "../older/neon";
 import { Sheep } from "./creatures";
 import {
   Bramble,
@@ -40,7 +40,7 @@ const D = {
   brothers: 600,
   offerings: 770,
   door: 780,
-  field: 390,
+  field: 500,
   question: 600,
   mercy: 540,
   seth: 670,
@@ -207,7 +207,6 @@ const Cain: React.FC<{
       s={s}
       c={CAIN}
       hair="short"
-      beard
       clothes="skins"
       seed="cain"
       p={p}
@@ -615,34 +614,76 @@ const Offerings: React.FC = () => {
 export const DOOR = {
   v1: 40,
   v2: 200,
-  emerge: 290,
-  block: 330,
+  eyes: 290,
+  emerge: 320,
   v3: 420,
+  creep: [440, 600] as [number, number],
+  glance: [470, 560] as [number, number],
   stew: [290, 460, 620] as number[],
   rise: [660, 740] as [number, number],
 };
-const TENT = { x: 1160, w: 260, h: 300 };
-const Crouch: React.FC<{ x: number; y: number; k: number; t: number }> = ({
-  x,
-  y,
-  k,
-  t,
-}) => {
-  if (k <= 0.01) return null;
-  const s = 0.5 + 0.9 * k;
-  const breathe = Math.sin(t / 10) * 3;
+// Cain's house: a real house, taller than he is, with a dark doorway.
+const HOUSE = { x0: 300, x1: 780, wall: 290, peak: 440, door: 560, dw: 130, dh: 225 };
+const CAIN_DOOR_X = 1200;
+
+// Sin, crouching: a shadow beast like a big cat ready to pounce. Solid black
+// with a violet outline, one hot-pink slit eye, a twitching tail. Faces right.
+export const Beast: React.FC<{
+  x: number;
+  y?: number;
+  s?: number;
+  o?: number;
+  lift?: number; // 0 crouched -> 1 up on its legs
+  eye?: number; // 0 closed -> 1 open and glowing
+  t: number;
+}> = ({ x, y = GROUND, s = 1, o = 1, lift = 0, eye = 1, t }) => {
+  if (o <= 0.01) return null;
+  const L = 34 * lift;
+  const b = Math.sin(t / 11) * 3;
+  const w = Math.sin(t / 13) * 12;
+  const hum = 0.85 + 0.15 * Math.sin(t / 3.3);
+  const tail = `M -166 ${-88 - L} C -236 ${-92 - L} -252 -22 -300 ${-20 + w} Q -334 ${-22 + w} -324 ${-56 + w}`;
   return (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <g opacity={o} transform={`translate(${x} ${y}) scale(${s})`}>
+      {/* A thick tail: violet edges round a black core */}
+      <path d={tail} stroke={G.violet} strokeWidth={28} fill="none" strokeLinecap="round" />
+      <path d={tail} stroke="#000" strokeWidth={19} fill="none" strokeLinecap="round" />
       <Tube c={G.violet} w={4 / s} fill="#000">
+        {/* Body: high haunch, dipped back, shoulder hump, head held low */}
         <path
-          d={`M -70 0 C -80 -50 -40 ${-80 - breathe} 10 ${-76 - breathe} C 50 -72 70 -40 66 0 Z`}
+          d={`M 232 0 L 150 0 Q 138 -22 132 ${-36 - L} Q 100 ${-36 - L} 60 ${-34 - L} L -60 ${-34 - L} Q -84 ${-30 - L} -92 0 L -166 0 Q -190 ${-40 - L} -174 ${-82 - L} Q -152 ${-130 - L - b} -100 ${-128 - L - b} Q -30 ${-106 - L - b} 40 ${-118 - L - b} Q 84 ${-160 - L} 124 ${-116 - L} Q 160 ${-80 - L} 170 ${-46 - L} Q 180 -14 232 0 Z`}
         />
-        <path d="M -60 0 L -70 -14 M 56 0 L 66 -14" />
+        {/* Rounded ears */}
+        <path d={`M 162 ${-100 - L} L 168 ${-146 - L} L 194 ${-114 - L} Z`} />
+        <path d={`M 194 ${-112 - L} L 210 ${-150 - L} L 226 ${-102 - L} Z`} />
+        {/* Head: broad, with a blunt muzzle to the right */}
+        <path
+          d={`M 150 ${-70 - L} C 146 ${-120 - L} 214 ${-130 - L} 232 ${-94 - L} Q 254 ${-84 - L} 252 ${-62 - L} Q 244 ${-42 - L} 214 ${-42 - L} Q 166 ${-36 - L} 150 ${-70 - L} Z`}
+        />
       </Tube>
-      <ShadowSpark x={52} y={-86 - breathe} r={36} brow={1} mouth={-0.2} />
+      <Tube c={G.violet} w={3 / s} o={0.75}>
+        {/* Folded front leg and the haunch */}
+        <path d={`M 118 ${-80 - L} Q 136 -36 152 0`} />
+        <path d={`M -152 ${-56 - L} Q -124 ${-104 - L} -84 ${-62 - L}`} />
+      </Tube>
+      {/* An angry brow, a hard mouth and one fang */}
+      <Tube c={G.violet} w={5 / s}>
+        <path d={`M 190 ${-108 - L} L 236 ${-90 - L}`} />
+        <path d={`M 214 ${-52 - L} L 250 ${-60 - L}`} />
+      </Tube>
+      <path d={`M 232 ${-55 - L} L 237 ${-40 - L} L 243 ${-58 - L} Z`} fill="#f3e6ff" />
+      {/* The eye: a hot-pink slit */}
+      {eye > 0.02 ? (
+        <g transform={`translate(214 ${-80 - L}) rotate(-14)`}>
+          <ellipse rx={26} ry={14} fill={G.pink} opacity={0.4 * eye * hum} />
+          <ellipse rx={13} ry={4.5 * eye} fill={G.pink} />
+          <ellipse rx={6} ry={2 * eye} fill="#fff0fa" />
+        </g>
+      ) : null}
     </g>
   );
 };
+
 const Door: React.FC = () => {
   const frame = useCurrentFrame();
   const stew =
@@ -650,15 +691,33 @@ const Door: React.FC = () => {
       (n, f) => n + interpolate(frame, [f, f + 30], [0, 1], ease),
       0,
     ) / DOOR.stew.length;
-  const k = frame < DOOR.emerge ? 0 : 0.35 + 0.65 * stew;
   const rk = interpolate(frame, DOOR.rise, [0, 1], ease);
-  const doorX = TENT.x - 20;
+  // Two eyes open in the dark doorway, then the beast crawls out and lies
+  // down across the doorstep.
+  const eyesO = interpolate(
+    frame,
+    [DOOR.eyes, DOOR.eyes + 14, DOOR.emerge + 10, DOOR.emerge + 30],
+    [0, 1, 1, 0],
+    clamp,
+  );
+  const outK = interpolate(frame, [DOOR.emerge, DOOR.emerge + 50], [0, 1], ease);
+  const creep = interpolate(frame, DOOR.creep, [0, 1], ease);
+  const bs = 0.78 + 0.3 * stew;
+  const bx =
+    lerp(HOUSE.door - 120, HOUSE.door + 10, outK) +
+    (CAIN_DOOR_X - 90 - 252 * bs - (HOUSE.door + 10)) * creep;
+  const stalking = frame > DOOR.creep[0] && frame < DOOR.creep[1];
+  const by = GROUND - (stalking ? Math.abs(Math.sin(frame / 7)) * 5 : 0);
+  const glance =
+    frame > DOOR.glance[0] && frame < DOOR.glance[1] ? 1 : 0;
+  const after = frame >= DOOR.rise[0];
   return (
     <Stage
       vig="k3"
       under={
         <Presence
           id="kp3"
+          x={1100}
           o={interpolate(frame, [0, 60, 600, 700], [0, 0.35, 0.35, 0.1], clamp)}
           rays={false}
         />
@@ -687,70 +746,171 @@ const Door: React.FC = () => {
         </>
       }
     >
-      <Cam s={1.35} fx={960} fy={650}>
+      <Cam s={1.25} fx={980} fy={640}>
         <Ground />
-        {/* The tent, its door dark */}
-        <Tube c={CAIN} w={4} fill={G.bg} o={0.8}>
+        {/* Warm window light spilling from the house */}
+        <circle cx={410} cy={GROUND - 170} r={90} fill={G.amber} opacity={0.1} />
+        <Tube c={CAIN} w={4} fill={G.bg} o={0.85}>
+          {/* Walls and roof */}
           <path
-            d={`M ${TENT.x - TENT.w / 2} ${GROUND} L ${TENT.x} ${GROUND - TENT.h} L ${TENT.x + TENT.w / 2} ${GROUND} Z`}
+            d={`M ${HOUSE.x0} ${GROUND} L ${HOUSE.x0} ${GROUND - HOUSE.wall} L ${HOUSE.x1} ${GROUND - HOUSE.wall} L ${HOUSE.x1} ${GROUND} M ${HOUSE.x0 - 40} ${GROUND - HOUSE.wall + 6} L ${(HOUSE.x0 + HOUSE.x1) / 2} ${GROUND - HOUSE.peak} L ${HOUSE.x1 + 40} ${GROUND - HOUSE.wall + 6}`}
+          />
+          {/* Window */}
+          <rect x={365} y={GROUND - 210} width={90} height={80} rx={6} />
+          <path d={`M 410 ${GROUND - 210} L 410 ${GROUND - 130}`} />
+        </Tube>
+        {/* The doorway: dark */}
+        <Tube c={CAIN} w={4} fill="#000" o={0.9}>
+          <path
+            d={`M ${HOUSE.door - HOUSE.dw / 2} ${GROUND} L ${HOUSE.door - HOUSE.dw / 2} ${GROUND - HOUSE.dh + 30} Q ${HOUSE.door} ${GROUND - HOUSE.dh - 20} ${HOUSE.door + HOUSE.dw / 2} ${GROUND - HOUSE.dh + 30} L ${HOUSE.door + HOUSE.dw / 2} ${GROUND}`}
           />
         </Tube>
-        <path
-          d={`M ${doorX - 50} ${GROUND} L ${doorX} ${GROUND - 150} L ${doorX + 50} ${GROUND} Z`}
-          fill="#000"
-          stroke={G.violet}
-          strokeWidth={2}
-          opacity={0.9}
+        {/* Eyes in the dark doorway */}
+        {eyesO > 0 ? (
+          <g opacity={eyesO}>
+            <ellipse cx={HOUSE.door} cy={GROUND - 120} rx={46} ry={16} fill={G.pink} opacity={0.18} />
+            <ellipse cx={HOUSE.door - 20} cy={GROUND - 120} rx={10} ry={3} fill="#ffd0ec" />
+            <ellipse cx={HOUSE.door + 20} cy={GROUND - 120} rx={10} ry={3} fill="#ffd0ec" />
+          </g>
+        ) : null}
+        <Beast
+          x={bx}
+          y={by}
+          s={bs}
+          o={outK}
+          lift={0.15 * creep + 0.6 * rk}
+          eye={1}
+          t={frame}
         />
-        <Crouch x={doorX - 70} y={GROUND} k={k} t={frame} />
         <Cain
-          x={720}
+          x={CAIN_DOOR_X}
           p={{
             squat: 0.35 * (1 - rk),
-            slump: 0.8 * (1 - rk) + 0.2,
+            slump: 0.8 * (1 - rk) + 0.15,
             brow: 1,
             mouth: -1,
-            lookX: frame < DOOR.rise[0] ? 0.3 : 1,
-            lookY: frame < DOOR.rise[0] ? 0.8 : 0,
+            lookX: after ? 1 : glance ? -0.9 : 0.3,
+            lookY: after ? 0 : glance ? 0.3 : 0.8,
           }}
         />
-        
       </Cam>
     </Stage>
   );
 };
 
 // ----------------------------------------------------------------------------
-// 4 The field. We never see it. A light goes out.
+// 4 The field. The brothers walk out; Cain's anger rises; we cut away.
+// When we come back, Abel lies still and his light goes out.
 // ----------------------------------------------------------------------------
-export const FIELD = { v: 20, cut: 230, flick: 296, out: 318 };
-const ease_ = (t: number) => t * t * (3 - 2 * t);
+export const FIELD = {
+  v: 20,
+  stop: 210,
+  arm: [250, 284] as [number, number],
+  cut: 292,
+  back: 330,
+  flick: 352,
+  out: 372,
+  n: 368,
+  look: [410, 490] as [number, number],
+};
+// Abel lying still on his back, eyes closed: drawn flat so his face stays
+// the right way up (a rotated standing figure turns the eyes sideways).
+const LyingAbel: React.FC<{ x: number; o: number }> = ({ x, o }) => {
+  if (o <= 0.01) return null;
+  const hx = x + 200;
+  const hy = GROUND - 56;
+  const by = GROUND - 34;
+  return (
+    <g opacity={o}>
+      <Tube c={ABEL} w={5}>
+        <path d={`M ${x + 70} ${GROUND - 22} L ${x - 30} ${GROUND - 20} L ${x - 34} ${GROUND - 40}`} />
+        <path d={`M ${x + 70} ${GROUND - 44} L ${x - 20} ${GROUND - 46} L ${x - 24} ${GROUND - 66}`} />
+        <path d={`M ${hx - 70} ${by - 20} Q ${x + 60} ${by - 4} ${x + 40} ${by + 8}`} />
+      </Tube>
+      <Tube c={ABEL} w={5} fill={G.bg}>
+        <ellipse cx={x + 104} cy={by} rx={46} ry={31} />
+      </Tube>
+      <Tube c={G.skin} w={4} fill={G.bg}>
+        <path d={`M ${x + 136} ${by - 26} L ${x + 136} ${by + 26} L ${x + 70} ${by + 34} L ${x + 76} ${by + 18} L ${x + 66} ${by + 6} L ${x + 76} ${by - 8} L ${x + 66} ${by - 22} Z`} />
+      </Tube>
+      <Tube c={ABEL} w={5} fill={G.bg}>
+        <circle cx={hx} cy={hy} r={56} />
+      </Tube>
+      <Tube c={ABEL} w={4}>
+        {/* Tuft, eyes gently closed, a still mouth */}
+        <path d={`M ${hx + 6} ${hy - 55} Q ${hx + 14} ${hy - 74} ${hx + 26} ${hy - 66}`} />
+        <path d={`M ${hx - 30} ${hy + 2} Q ${hx - 20} ${hy + 10} ${hx - 10} ${hy + 2} M ${hx + 10} ${hy + 2} Q ${hx + 20} ${hy + 10} ${hx + 30} ${hy + 2}`} />
+        <path d={`M ${hx - 12} ${hy + 28} L ${hx + 12} ${hy + 28}`} />
+      </Tube>
+    </g>
+  );
+};
+const ABEL_REST = 1120;
+const CAIN_REST = 900;
 const FieldScene: React.FC = () => {
   const frame = useCurrentFrame();
-  if (frame >= FIELD.cut) {
-    // Close-up: one cyan tube. It flickers once and goes out.
-    const o = frame < FIELD.flick ? 1 : fizzOff(frame, FIELD.out, "abel");
+  if (frame >= FIELD.cut && frame < FIELD.back) {
+    return <AbsoluteFill style={{ background: "#000" }} />;
+  }
+  if (frame >= FIELD.back) {
+    // Afterwards: Abel lies still. His light flickers once and goes out.
+    const fade = fizzOff(frame, FIELD.out, "abel");
     const blip = frame >= FIELD.flick && frame < FIELD.flick + 4 ? 0.15 : 1;
+    const lk = interpolate(frame, FIELD.look, [0, 1], clamp);
+    const lookX =
+      frame < FIELD.look[0] ? 0.8 : Math.sin(lk * Math.PI * 3) * 0.95;
+    const glowO = interpolate(frame, [FIELD.out, FIELD.out + 30], [0.5, 0.18], clamp);
     return (
-      <Stage vig="k4b">
-        {/* Abel's face, close: his light flickers once and goes out. */}
-        <g opacity={o * blip}>
-          <Tube c={ABEL} w={12}>
-            <circle cx={960} cy={560} r={230} />
-            <path d="M 960 330 Q 944 270 990 262 Q 1022 262 1010 296" />
-          </Tube>
-          {/* Eyes gently closed; a still mouth. */}
-          <Tube c={ABEL} w={9}>
-            <path d="M 842 548 Q 870 562 898 548 M 1022 548 Q 1050 562 1078 548" />
-            <path d="M 925 652 L 995 652" />
-          </Tube>
-        </g>
+      <Stage
+        vig="k4b"
+        over={
+          <N from={FIELD.n} dur={124} text="In anger, Cain killed his brother Abel." />
+        }
+      >
+        <Cam s={1.2} fx={1000} fy={640}>
+        <Ground x0={-40} x1={1960} />
+        <Field x={300} />
+        {/* Where Abel lies, the ground keeps a faint cyan glow */}
+        <ellipse
+          cx={ABEL_REST + 120}
+          cy={GROUND}
+          rx={160}
+          ry={16}
+          fill={ABEL}
+          opacity={glowO}
+        />
+        <LyingAbel x={ABEL_REST} o={Math.max(0, fade) * blip} />
+        <Beast
+          x={CAIN_REST - 400}
+          s={0.9}
+          lift={0.6}
+          o={interpolate(frame, [FIELD.look[0], FIELD.look[1]], [1, 0], clamp)}
+          t={frame}
+        />
+        <Cain
+          x={CAIN_REST}
+          p={{
+            arms: 0,
+            slump: 0.5,
+            brow: -0.8,
+            mouth: -0.8,
+            lookX,
+            lookY: frame < FIELD.look[0] ? 0.9 : 0,
+          }}
+        />
+        </Cam>
       </Stage>
     );
   }
-  const wk = interpolate(frame, [0, FIELD.cut], [0, 1]);
-  const x = 1000 - 240 * wk;
-  const bob = (o: number) => -Math.abs(Math.sin((frame + o) / 6)) * 3;
+  // Walking out into the field together, the shadow at Cain's heels.
+  const wk = interpolate(frame, [0, FIELD.stop], [0, 1], { ...clamp, easing: (t) => 1 - (1 - t) ** 2 });
+  const walking = frame < FIELD.stop;
+  const ax = lerp(640, ABEL_REST, wk);
+  const cx = lerp(440, CAIN_REST, wk);
+  const bob = (o: number) => (walking ? -Math.abs(Math.sin((frame + o) / 6)) * 5 : 0);
+  const anger = interpolate(frame, [FIELD.stop, FIELD.arm[0]], [0, 1], clamp);
+  const arm = interpolate(frame, FIELD.arm, [0, 1], ease);
+  const push = interpolate(frame, [FIELD.stop, FIELD.cut], [0, 1], ease);
   return (
     <Stage
       vig="k4"
@@ -763,27 +923,38 @@ const FieldScene: React.FC = () => {
         />
       }
     >
-      {/* A slow push-in as the brothers walk out into the field alone. */}
-      <Cam
-        s={0.55 + 0.3 * ease_(wk)}
-        fx={960 + (x + 65 - 960) * ease_(wk)}
-        fy={700 + 40 * ease_(wk)}
-      >
-        <Ground x0={-900} x1={2800} />
+      {/* A slow push-in as Cain's anger rises. */}
+      <Cam s={1.2 + 0.2 * push} fx={lerp(900, 1010, push)} fy={640 + 30 * push}>
+        <Ground x0={-200} x1={2200} />
         <Field x={300} />
+        <Beast
+          x={cx - 390 + 90 * arm}
+          y={GROUND + bob(5)}
+          s={0.75 + 0.25 * anger}
+          lift={0.3 + 0.7 * arm}
+          o={interpolate(frame, [0, 30], [0.85, 1], clamp)}
+          t={frame}
+        />
         <Cain
-          x={x}
-          s={0.62}
-          p={{ lookX: 0.6, brow: 1, mouth: -0.4 }}
+          x={cx + 60 * arm}
           y={GROUND + bob(0)}
+          p={{
+            lookX: 0.8,
+            brow: 1,
+            mouth: -0.4 - 0.6 * anger,
+            raiseR: arm,
+            squat: 0.1 * arm,
+          }}
         />
         <Abel
-          x={x + 130}
-          s={0.62}
-          p={{ lookX: -0.6, mouth: 0.4 }}
+          x={ax}
           y={GROUND + bob(3)}
+          p={{
+            lookX: walking ? 0.6 : -0.8,
+            mouth: walking ? 0.5 : 0.5 - 0.9 * arm,
+            brow: -0.6 * arm,
+          }}
         />
-        
       </Cam>
     </Stage>
   );
@@ -938,14 +1109,14 @@ export const SETH = {
 };
 // Families across the land, each with a light, and a thread of light rising
 // as they call on the LORD. None stand where Adam and Eve are.
-const HOMES = new Array(18)
-  .fill(0)
-  .map((_, i) => ({
-    x: -440 + i * 170 + random(`hx${i}`) * 60,
-    at: SETH.lights + 10 + random(`ht${i}`) * 170,
-    c: [G.gold, G.amber, G.seth, G.eve, G.mint][i % 5],
-  }))
-  .filter((h) => h.x < 700 || h.x > 1250);
+// Houses are drawn bigger than the people (a person comes up to the eaves),
+// so the scale reads at a glance.
+const HOME_XS = [-500, -90, 320, 1500, 1910, 2320];
+const HOMES = HOME_XS.map((x, i) => ({
+  x: x + (random(`hx${i}`) - 0.5) * 40,
+  at: SETH.lights + 10 + (i % 2 ? 60 : 0) + random(`ht${i}`) * 110,
+  c: [G.gold, G.amber, G.seth, G.eve, G.mint][i % 5],
+}));
 const Seth: React.FC = () => {
   const frame = useCurrentFrame();
   const pk = interpolate(frame, SETH.pull, [0, 1], ease);
@@ -995,35 +1166,39 @@ const Seth: React.FC = () => {
         {HOMES.map((h, i) => {
           const o = flickerOn(frame, h.at, `home${i}`);
           if (o <= 0) return null;
-          const rise = interpolate(
-            frame,
-            [h.at + 20, h.at + 80],
-            [0, 300],
-            ease,
-          );
+          const rise = frame > h.at + 20 ? 1 : 0;
           return (
             <g
               key={i}
               opacity={o}
-              transform={`translate(${h.x} ${GROUND}) scale(1.5)`}
+              transform={`translate(${h.x} ${GROUND})`}
             >
-              <circle cx={0} cy={-40} r={50} fill={h.c} opacity={0.14} />
-              {rise > 1 ? (
-                <Tube c={G.gold} w={2.5} o={0.55}>
-                  <line
-                    x1={0}
-                    y1={-72}
-                    x2={0}
-                    y2={-72 - rise}
-                    strokeDasharray="26 20"
-                    strokeDashoffset={frame * 1.5}
-                  />
-                </Tube>
-              ) : null}
-              <Tube c={h.c} w={4} fill={G.bg}>
-                <path d="M -30 0 L -30 -40 L 0 -66 L 30 -40 L 30 0 Z" />
+              <circle cx={0} cy={-150} r={250} fill={h.c} opacity={0.1} />
+              {/* Prayers: small warm lights rising from each home */}
+              {rise > 0
+                ? [0, 1, 2].map((m) => {
+                    const ph = ((frame - h.at - 20 + m * 30) % 90) / 90;
+                    if (frame - h.at - 20 + m * 30 < 0) return null;
+                    return (
+                      <circle
+                        key={m}
+                        cx={Math.sin(ph * 6 + i + m) * 14}
+                        cy={-420 - ph * 380}
+                        r={7}
+                        fill={G.gold}
+                        opacity={Math.sin(ph * Math.PI) * 0.9}
+                      />
+                    );
+                  })
+                : null}
+              <Tube c={h.c} w={5} fill={G.bg}>
+                <path d="M -175 0 L -175 -250 L 0 -410 L 175 -250 L 175 0 Z" />
+                <path d="M -38 0 L -38 -138 Q 0 -166 38 -138 L 38 0" />
+                <rect x={78} y={-200} width={60} height={54} rx={5} />
               </Tube>
-              <circle cx={0} cy={-26} r={7} fill="#fffbe8" />
+              {/* Warm light inside: in the window and the doorway */}
+              <rect x={83} y={-195} width={50} height={44} fill="#fff3c8" opacity={0.55} />
+              <path d="M -31 -2 L -31 -132 Q 0 -156 31 -132 L 31 -2 Z" fill="#ffd98a" opacity={0.28} />
             </g>
           );
         })}
@@ -1118,10 +1293,10 @@ export const Keeper: React.FC = () => (
         fadeOut={4}
       />
       <Bed
-        src="wind"
+        src="fieldday"
         from={0}
         to={T.door + 40}
-        vol={0.3}
+        vol={0.4}
         fadeIn={20}
         fadeOut={40}
       />
@@ -1142,24 +1317,24 @@ export const Keeper: React.FC = () => (
         fadeOut={20}
       />
       <Bed
-        src="night"
+        src="dusk"
         from={T.door}
-        to={T.field + FIELD.cut}
+        to={T.field + 20}
         vol={0.3}
         fadeIn={40}
         fadeOut={20}
       />
       <Bed
-        src="wind"
+        src="fieldday"
         from={T.field}
         to={T.field + FIELD.cut}
-        vol={0.35}
+        vol={0.3}
         fadeIn={20}
         fadeOut={10}
       />
       {/* After the light goes out: silence. Then the question. */}
       <Bed
-        src="night"
+        src="dusk"
         from={T.question}
         to={T.mercy + 30}
         vol={0.32}
@@ -1208,10 +1383,15 @@ export const Keeper: React.FC = () => (
       {DOOR.stew.map((f, i) => (
         <Sfx key={`h${i}`} src="heart" at={T.door + f} vol={0.4 + i * 0.1} />
       ))}
-      <Sfx src="hiss" at={T.door + DOOR.emerge + 4} vol={0.35} />
+      <Sfx src="hiss" at={T.door + DOOR.eyes + 6} vol={0.35} />
       <Sfx src="tension" at={T.door + DOOR.rise[0] - 40} vol={0.3} />
 
-      {/* 4 The field: one fizz, then nothing at all */}
+      {/* 4 The field: footsteps, rising tension, a cut to black on one
+          dull thud, then a single fizz as Abel's light goes out */}
+      <Sfx src="steps" at={T.field + 10} vol={0.3} />
+      <Sfx src="steps" at={T.field + 110} vol={0.24} />
+      <Sfx src="tension" at={T.field + FIELD.stop} vol={0.32} />
+      <Sfx src="thud" at={T.field + FIELD.cut} vol={0.55} />
       <Sfx src="blip" at={T.field + FIELD.flick} vol={0.3} />
       <Sfx src="fizz" at={T.field + FIELD.out} vol={0.75} />
 
@@ -1226,14 +1406,14 @@ export const Keeper: React.FC = () => (
       {/* 7 Seth: a baby, then homes light up across the land, climbing a bell scale */}
       <Sfx src="tick" at={T.seth + 10} vol={0.3} />
       <Sfx src="pluck5" at={T.seth + SETH.baby} vol={0.35} />
-      {HOMES.filter((_, i) => i % 3 === 0)
+      {[...HOMES]
         .sort((p, q) => p.at - q.at)
         .map((h, i) => (
         <Sfx
           key={`hm${i}`}
           src={`bell${Math.min(8, i + 1)}`}
           at={T.seth + Math.floor(h.at)}
-          vol={0.26}
+          vol={0.22}
         />
       ))}
       <Sfx src="bloom" at={T.seth + SETH.v2 + 60} vol={0.4} />

@@ -10,6 +10,7 @@ export type Pose = {
   breathe: number; // small idle offset in px
   lookX?: number; // -1 left .. 1 right (eye direction)
   lookY?: number; // -1 up .. 1 down
+  raiseR?: number; // 0 -> 1: the right arm lifts high over the head
 };
 
 // Where the head centre sits relative to the feet, for a given pose.
@@ -99,10 +100,11 @@ export const Character: React.FC<Props> = ({
   const armsPaths = [-1, 1].map((s) => {
     const sx = s * 40;
     const sy = bodyY - 32;
-    const hx = lerp(s * 66, s * 150, arms);
-    const hy = lerp(bodyY + 62, bodyY - 30, arms);
-    const cx = lerp(s * 74, s * 98, arms);
-    const cy = lerp(bodyY + 10, bodyY - 62, arms);
+    const r = s > 0 ? (pose.raiseR ?? 0) : 0;
+    const hx = lerp(lerp(s * 66, s * 150, arms), 150, r);
+    const hy = lerp(lerp(bodyY + 62, bodyY - 30, arms), headY - 120, r);
+    const cx = lerp(lerp(s * 74, s * 98, arms), 175, r);
+    const cy = lerp(lerp(bodyY + 10, bodyY - 62, arms), bodyY - 96, r);
     return limb(`M ${sx} ${sy} Q ${cx} ${cy} ${hx} ${hy}`, `arm${s}`);
   });
 

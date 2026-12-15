@@ -197,15 +197,19 @@ const KEEP_SHOTS: Shot[] = [
     sceneStart: KT.door,
     a: 200,
     b: 420,
-    cx: [[0, 1000]],
+    cx: [[0, 850]],
   },
   {
     name: "The field",
     scene: K.field,
     sceneStart: KT.field,
-    a: 120,
-    b: 350,
-    cx: [[0, 960]],
+    a: 150,
+    b: 470,
+    cx: [
+      [0, 1000],
+      [329, 1000],
+      [330, 1060],
+    ],
   },
   {
     name: "Keeper?",

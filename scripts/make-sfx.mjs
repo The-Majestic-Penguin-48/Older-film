@@ -896,3 +896,49 @@ write(
     0.6,
   );
 }
+
+// Open field by day: a very soft, steady air (no swells, so it never sounds
+// like waves) and a few distant birds (loop).
+{
+  const lp = lowpass(0.006);
+  const calls = [1.1, 3.6, 6.4, 8.7];
+  write(
+    "fieldday",
+    loopify(10, (t) => {
+      let s = 0.5 * lp(noise());
+      calls.forEach((c, i) => {
+        for (let n = 0; n < 2; n++) {
+          const u = t - c - n * 0.16;
+          if (u > 0 && u < 0.08) {
+            const f = 3000 + 700 * Math.sin(Math.PI * u / 0.08) + 250 * i;
+            s += 0.07 * Math.sin(Math.PI * u / 0.08) * Math.sin(TAU * f * u);
+          }
+        }
+      });
+      return s;
+    }),
+    0.35,
+  );
+}
+
+// Dusk: crickets over near-silence. Steady, no wind swells (loop).
+{
+  const chirpsA = [0.3, 1.25, 2.1, 3.05, 3.9, 4.85, 5.7, 6.65, 7.5, 8.45];
+  const chirpsB = [0.75, 2.6, 4.4, 6.2, 8.0];
+  const lp = lowpass(0.005);
+  const chirp = (t, starts, f) => {
+    let s = 0;
+    for (const c of starts) {
+      for (let p = 0; p < 3; p++) {
+        const u = t - c - p * 0.045;
+        if (u > 0 && u < 0.022) s += Math.sin(Math.PI * (u / 0.022)) * Math.sin(TAU * f * u);
+      }
+    }
+    return s;
+  };
+  write(
+    "dusk",
+    loopify(10, (t) => 0.35 * lp(noise()) + 0.2 * chirp(t, chirpsA, 4300) + 0.13 * chirp(t, chirpsB, 3900)),
+    0.4,
+  );
+}

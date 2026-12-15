@@ -331,10 +331,11 @@ export const Person: React.FC<{
       ) : null}
       {clothes === "skins" ? (
         <Tube c={G.skin} w={w * 0.9} fill={G.bg}>
+          {/* The tunic starts under the chin, so the mouth stays visible. */}
           <path
-            d={`M -44 ${bodyY - 50} L 44 ${bodyY - 50} L 64 ${bodyY + 70} L 40 ${bodyY + 60} L 20 ${bodyY + 74} L 0 ${bodyY + 62} L -20 ${bodyY + 74} L -40 ${bodyY + 60} L -64 ${bodyY + 70} Z`}
+            d={`M -44 ${hy + 88} L 44 ${hy + 88} L 64 ${bodyY + 70} L 40 ${bodyY + 60} L 20 ${bodyY + 74} L 0 ${bodyY + 62} L -20 ${bodyY + 74} L -40 ${bodyY + 60} L -64 ${bodyY + 70} Z`}
           />
-          <path d={`M -14 ${bodyY - 50} L 0 ${bodyY - 20} L 14 ${bodyY - 50}`} />
+          <path d={`M -12 ${hy + 88} L 0 ${hy + 106} L 12 ${hy + 88}`} />
         </Tube>
       ) : null}
     </g>
