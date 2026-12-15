@@ -41,9 +41,12 @@ const LTB_SHOTS: Shot[] = [
     name: "Day 3",
     scene: L.day3,
     sceneStart: LT.day3,
-    a: 130,
-    b: 300,
-    cx: [[0, 1000]],
+    a: 150,
+    b: 352,
+    cx: [
+      [245, 560],
+      [335, 1000],
+    ],
   },
   {
     name: "Day 4",
