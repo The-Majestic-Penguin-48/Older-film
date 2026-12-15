@@ -163,33 +163,88 @@ export const Lion: React.FC<C> = (p) => {
 };
 
 // The serpent (Genesis 3): solid black with a violet outline, like the Shadow.
+// The serpent: a real snake, not a squiggle. A thick body that tapers to a
+// fine tail, diamond scales down its back, a pale belly line, and a narrow
+// wedge-shaped head with an amber slit eye. Head at (0, 0) facing +x; the
+// body trails off to -x in slow S-curves.
 export const Serpent: React.FC<
   C & { len?: number; head?: { x: number; y: number }; tongue?: number }
 > = (p) => {
   const t = p.t ?? 0;
-  const pts: string[] = [];
   const len = p.len ?? 360;
-  for (let i = 0; i <= 40; i++) {
-    const u = i / 40;
-    const x = -len * (1 - u);
-    const y = Math.sin(u * 9 + t / 8) * 18 * (1 - u * 0.5);
-    pts.push(`${i ? "L" : "M"} ${x.toFixed(1)} ${y.toFixed(1)}`);
+  const N = 64;
+  const pt = (u: number) => {
+    // u: 0 tail .. 1 neck. Curves calm down near the neck so the head is steady.
+    const calm = 1 - Math.pow(u, 6);
+    const x = -len * (1 - u) - 4;
+    const y = Math.sin(u * 7.5 + t / 11) * 17 * calm * (0.55 + 0.45 * (1 - u));
+    return { x, y };
+  };
+  const width = (u: number) => 3 + 23 * Math.pow(Math.min(1, u / 0.85), 0.7) * (u > 0.9 ? 1 - (u - 0.9) * 1.6 : 1);
+  const L: string[] = [];
+  const R: string[] = [];
+  const belly: string[] = [];
+  const frames: { x: number; y: number; nx: number; ny: number; tx: number; ty: number; w: number }[] = [];
+  for (let i = 0; i <= N; i++) {
+    const u = i / N;
+    const a = pt(Math.max(0, u - 0.004));
+    const b = pt(Math.min(1, u + 0.004));
+    const c = pt(u);
+    let tx = b.x - a.x;
+    let ty = b.y - a.y;
+    const m = Math.hypot(tx, ty) || 1;
+    tx /= m;
+    ty /= m;
+    const nx = -ty;
+    const ny = tx;
+    const w = width(u) / 2;
+    frames.push({ x: c.x, y: c.y, nx, ny, tx, ty, w });
+    L.push(`${(c.x + nx * w).toFixed(1)} ${(c.y + ny * w).toFixed(1)}`);
+    R.push(`${(c.x - nx * w).toFixed(1)} ${(c.y - ny * w).toFixed(1)}`);
+    belly.push(`${i ? "L" : "M"} ${(c.x - nx * w * 0.5).toFixed(1)} ${(c.y - ny * w * 0.5).toFixed(1)}`);
+  }
+  const body = `M ${L.join(" L ")} L ${R.reverse().join(" L ")} Z`;
+  const diamonds: React.ReactNode[] = [];
+  for (let i = 8; i <= 56; i += 4) {
+    const f = frames[i];
+    const d = f.w * 0.62;
+    const pts = [
+      [f.x + f.tx * d * 1.2, f.y + f.ty * d * 1.2],
+      [f.x + f.nx * d * 0.7, f.y + f.ny * d * 0.7],
+      [f.x - f.tx * d * 1.2, f.y - f.ty * d * 1.2],
+      [f.x - f.nx * d * 0.7, f.y - f.ny * d * 0.7],
+    ];
+    diamonds.push(
+      <path key={i} d={`M ${pts.map((q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join(" L ")} Z`} />,
+    );
   }
   const tongue = p.tongue ?? 0;
   return wrap(
     p,
     <>
-      <Tube c={G.violet} w={22}>
-        <path d={pts.join(" ")} />
+      <Tube c={G.violet} w={4} fill="#07040c">
+        <path d={body} />
       </Tube>
-      <path d={pts.join(" ")} stroke="#000" strokeWidth={14} fill="none" strokeLinecap="round" />
-      <Tube c={G.violet} w={4} fill="#000">
-        <path d="M -10 -22 C 30 -34 62 -14 60 2 C 58 18 26 26 -10 20 Z" />
+      <Tube c="#e2c2ff" w={2} o={0.45}>
+        <path d={belly.join(" ")} />
       </Tube>
-      <path d="M 18 -10 Q 30 -16 40 -8 Q 30 -6 18 -10 Z" fill={G.violet} />
+      <Tube c={G.pink} w={2} o={0.8}>
+        {diamonds}
+      </Tube>
+      {/* Head: a narrow wedge, a little wider than the neck at the jaw. */}
+      <Tube c={G.violet} w={4} fill="#07040c">
+        <path d="M -10 -11 C 6 -17 22 -18 34 -14 C 46 -10 56 -5 57 0 C 56 6 46 10 34 12 C 22 14 6 14 -10 11" />
+      </Tube>
+      <Tube c={G.violet} w={2} o={0.8}>
+        <path d="M 56 2 Q 42 7 26 6" />
+        <path d="M 16 -13 L 34 -11" />
+      </Tube>
+      <ellipse cx={27} cy={-5} rx={5.5} ry={3.8} fill={G.amber} />
+      <rect x={26.2} y={-8.4} width={1.8} height={6.8} rx={0.9} fill="#000" />
+      <circle cx={49} cy={-4} r={1.4} fill={G.violet} />
       {tongue > 0 ? (
-        <Tube c={G.pink} w={3}>
-          <path d={`M 60 4 L ${60 + 26 * tongue} 6 L ${70 + 30 * tongue} -2 M ${60 + 26 * tongue} 6 L ${70 + 30 * tongue} 14`} />
+        <Tube c={G.pink} w={2.5}>
+          <path d={`M 56 3 L ${56 + 24 * tongue} 4 L ${64 + 30 * tongue} -3 M ${56 + 24 * tongue} 4 L ${64 + 30 * tongue} 11`} />
         </Tube>
       ) : null}
     </>,

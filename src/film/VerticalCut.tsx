@@ -321,6 +321,7 @@ export const VerticalCut: React.FC<{
   const [caption, setCaption] = useState<HTMLElement | null>(null);
   const [hud, setHud] = useState<HTMLElement | null>(null);
   const [note, setNote] = useState<HTMLElement | null>(null);
+  const [narr, setNarr] = useState<HTMLElement | null>(null);
   const starts: number[] = [];
   shots.reduce((acc, s) => {
     starts.push(acc);
@@ -338,7 +339,7 @@ export const VerticalCut: React.FC<{
     <LookContext.Provider value={CHANNEL_LOOK}>
       <AbsoluteFill style={{ background: C.bg, overflow: "hidden" }}>
         {shots.map((shot, i) => {
-          const slots: ShortsSlots = { caption, hud, note, mute: !!shot.mute };
+          const slots: ShortsSlots = { caption, hud, note, narr, mute: !!shot.mute };
           return (
             <Sequence
               key={`${shot.name}${i}`}
@@ -394,6 +395,15 @@ export const VerticalCut: React.FC<{
             alignItems: "center",
           }}
         />
+        <div
+          ref={setNarr}
+          style={{
+            ...band,
+            top: WIN_Y + WIN_H + 14,
+            height: 1920 - (WIN_Y + WIN_H) - 40,
+            alignItems: "center",
+          }}
+        />
         <Sequence durationInFrames={shots[0].b - shots[0].a} layout="none">
           {caption ? createPortal(<HookCaption {...hook} />, caption) : null}
         </Sequence>
@@ -407,11 +417,11 @@ export const VerticalCut: React.FC<{
             fadeIn={10}
             fadeOut={30}
           />
-          <Sfx src="buzzon" at={8} vol={0.45} />
-          <Sfx src="buzzon" at={34} vol={0.4} />
-          <Sfx src="sparkle" at={52} vol={0.4} />
-          <Sfx src="whoosh" at={60} vol={0.3} />
-          <Sfx src="hope" at={64} vol={0.4} />
+          <Sfx src="bell2" at={8} vol={0.3} />
+          <Sfx src="bell5" at={34} vol={0.3} />
+          <Sfx src="stars" at={50} vol={0.3} />
+          <Sfx src="whoosh" at={60} vol={0.25} />
+          <Sfx src="harp" at={66} vol={0.35} />
         </Sequence>
       </AbsoluteFill>
     </LookContext.Provider>

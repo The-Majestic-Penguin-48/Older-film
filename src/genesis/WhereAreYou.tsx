@@ -9,8 +9,8 @@ import {
 import { headOffset } from "../film/Character";
 import { Bed, Sfx } from "../film/audio";
 import { CHANNEL_LOOK, LookContext } from "../film/looks";
-import { Letterbox, NarratorLine } from "../film/Overlays";
-import { Spark, Tag } from "../older/neon";
+import { Letterbox } from "../film/Overlays";
+import { Tag } from "../older/neon";
 import { Bird, Rabbit, Serpent, Sheep } from "./creatures";
 import {
   clamp,
@@ -22,11 +22,11 @@ import {
   NeonTitle,
   pose,
   Person,
+  PipSays,
   Presence,
   Scripture,
-  titleLetters,
+  TitleSounds,
   TITLE_DUR,
-  TITLE_OFF,
   Tree,
   Tube,
   Vignette,
@@ -110,7 +110,7 @@ const N: React.FC<{ from: number; dur: number; text: string }> = ({
   text,
 }) => (
   <Sequence from={from} durationInFrames={dur} layout="none">
-    <NarratorLine text={text} />
+    <PipSays text={text} />
   </Sequence>
 );
 
@@ -365,7 +365,7 @@ const step = (frame: number, moving: boolean) =>
 // ----------------------------------------------------------------------------
 const Bright: React.FC = () => {
   const frame = useCurrentFrame();
-  // Pip loops between Adam and Eve, who reach up to it.
+  // A golden bird loops between Adam and Eve, who reach up to it.
   const a = frame / 34;
   const px = 880 + Math.cos(a) * 170;
   const py = 560 + Math.sin(a * 2) * 70;
@@ -379,6 +379,7 @@ const Bright: React.FC = () => {
           <Presence id="p1" o={0.3} />
         </>
       }
+      over={<N from={40} dur={230} text="Eden. God gave them everything good." />}
     >
       <Garden>
         <Adam
@@ -402,18 +403,13 @@ const Bright: React.FC = () => {
           }}
         />
       </Garden>
-      <Spark
-        id="pipB"
+      <Bird
         x={px}
         y={py}
-        r={30}
-        angle={Math.atan2(Math.cos(a * 2) * 140, -Math.sin(a) * 170)}
-        trail={120}
-        wave={30}
-        amp={6}
-        phase={-frame * 0.8}
-        brow={-0.3}
-        mouth={1}
+        s={0.85}
+        c={G.gold}
+        t={frame}
+        flip={Math.sin(a) > 0}
       />
     </Stage>
   );
@@ -468,16 +464,7 @@ const Rule: React.FC = () => {
             strokeDasharray="14 16"
           />
         </Tube>
-        <Spark
-          id="pipR"
-          x={1000}
-          y={520 + Math.sin(frame / 15) * 8}
-          r={28}
-          brow={-0.4}
-          mouth={0.2}
-          lookX={1}
-          lookY={0.2}
-        />
+        
       </g>
     </Stage>
   );
@@ -498,13 +485,12 @@ const Serp: React.FC = () => {
   const frame = useCurrentFrame();
   const k = interpolate(frame, SERP.emerge, [0, 1], ease);
   const hx = 1290 - (1290 - 1025) * k;
-  const hy = 620 + 40 * k + Math.sin(frame / 14) * 6;
+  const hy = 668 + 8 * k + Math.sin(frame / 14) * 3;
   const tongue =
     frame > SERP.emerge[1]
       ? Math.max(0, Math.sin(frame / 4)) * (Math.sin(frame / 37) > 0.2 ? 1 : 0)
       : 0;
   const glow = interpolate(frame, SERP.glow, [0, 1], clamp);
-  const shaking = frame >= SERP.shake[0] && frame < SERP.shake[1];
   const lean = interpolate(frame, [SERP.glow[0], SERP.glow[1]], [0, 1], clamp);
   const evePull = interpolate(frame, [520, 760], [0, 60], ease);
   return (
@@ -543,6 +529,7 @@ const Serp: React.FC = () => {
             text="Yea, hath God said, Ye shall not eat of every tree of the garden?"
             r="GENESIS 3:1"
           />
+          <N from={8} dur={110} text="Then a voice twisted God’s words." />
           <SV
             from={SERP.v2}
             dur={330}
@@ -560,6 +547,10 @@ const Serp: React.FC = () => {
         </defs>
         <Garden fruitGlow={glow}>
           {/* The serpent lies along a branch, half inside the crown. */}
+          <Tube c={G.skin} w={6}>
+            <path d="M 1236 720 C 1150 694 1060 690 960 698" />
+            <path d="M 1040 692 Q 1012 668 1000 650" />
+          </Tube>
           <g clipPath="url(#serpClip)">
             <Serpent
               x={hx}
@@ -607,15 +598,7 @@ const Serp: React.FC = () => {
           fruit={G.violet}
           seed="know"
         />
-        <Spark
-          id="pipS"
-          x={815 + (shaking ? Math.sin(frame / 2.2) * 6 : 0)}
-          y={590 + Math.sin(frame / 16) * 6}
-          r={28}
-          brow={frame > SERP.v1 + 20 ? -0.9 : -0.3}
-          mouth={frame > SERP.v1 + 20 ? -0.6 : 0.4}
-          lookX={shaking ? Math.sin(frame / 2.2) : frame > SERP.v1 ? 0.8 : 0.4}
-        />
+        
       </Cam>
     </Stage>
   );
@@ -691,6 +674,7 @@ const Bite: React.FC = () => {
             text="she took of the fruit thereof, and did eat, and gave also unto her husband"
             r="GENESIS 3:6"
           />
+          <N from={BITE.die1 + 8} dur={84} text="And for the first time, light went out." />
           <V
             from={BITE.v2}
             dur={170}
@@ -782,26 +766,7 @@ const Bite: React.FC = () => {
             ) : null}
           </g>
         ) : null}
-        <Spark
-          id="pipBite"
-          x={810}
-          y={560 + Math.sin(frame / 16) * 5}
-          r={28}
-          brow={-1}
-          mouth={-0.8}
-          lookX={
-            frame < BITE.die1
-              ? 0
-              : interpolate(
-                  frame,
-                  [BITE.die1, BITE.die1 + 8, BITE.die2, BITE.die2 + 8],
-                  [0, 1, 1, -1],
-                  clamp,
-                )
-          }
-          lookY={frame < BITE.die1 ? 0.6 : -0.3}
-          squash={frame >= BITE.eat && frame < BITE.eat + 10 ? 0.2 : 0}
-        />
+        
       </Cam>
     </Stage>
   );
@@ -848,12 +813,6 @@ const Where: React.FC = () => {
     (frame > WHERE.rise[0] && frame < WHERE.rise[1]);
   const presX = interpolate(frame, WHERE.walk, [1700, 1180], ease);
   const presO = interpolate(frame, [30, 120], [0, 0.6], clamp);
-  const looking = frame > WHERE.walk[0] + 20 && frame < WHERE.big;
-  const pipLook = looking
-    ? Math.sin(frame / 9) * (Math.sin(frame / 23) > 0 ? 1 : -1)
-    : frame >= WHERE.big
-      ? -0.8
-      : 0;
   return (
     <Stage
       vig="v5"
@@ -929,16 +888,7 @@ const Where: React.FC = () => {
             }}
           />
         </Garden>
-        <Spark
-          id="pipW"
-          x={interpolate(frame, [0, 120], [1040, 1150], clamp)}
-          y={470 + Math.sin(frame / 15) * 6}
-          r={28}
-          brow={-0.9}
-          mouth={-0.4}
-          lookX={pipLook}
-          lookY={looking ? -0.4 : 0.3}
-        />
+        
       </Cam>
     </Stage>
   );
@@ -1029,6 +979,7 @@ const Cost: React.FC = () => {
             text="Thorns also and thistles shall it bring forth to thee;"
             r="GENESIS 3:18"
           />
+          <N from={COST.dark[0] - 30} dur={170} text="Sin didn’t stay small. It spread to everything." />
         </>
       }
     >
@@ -1096,16 +1047,7 @@ const Cost: React.FC = () => {
           at={COST.blame2}
           until={COST.v2 + 130}
         />
-        <Spark
-          id="pipC"
-          x={650}
-          y={440 + Math.sin(frame / 16) * 5}
-          r={28}
-          brow={-1}
-          mouth={-0.8}
-          lookX={frame < d[0] ? 0 : Math.sin(frame / 11) * 0.9}
-          lookY={frame < d[0] ? 0.6 : 0}
-        />
+        
       </Cam>
     </Stage>
   );
@@ -1140,14 +1082,6 @@ const Promise_: React.FC = () => {
     [0, 1, 0.6],
     clamp,
   );
-  const pipY = landed
-    ? interpolate(
-        frame,
-        [PROM.fall[1] + 10, PROM.fall[1] + 70],
-        [430, 700],
-        ease,
-      )
-    : 430;
   const seedLight = landed ? 1 : 0;
   return (
     <Stage
@@ -1189,7 +1123,7 @@ const Promise_: React.FC = () => {
             text="and between thy seed and her seed; it shall bruise thy head, and thou shalt bruise his heel."
             r="GENESIS 3:15"
           />
-          <N from={PROM.n} dur={200} text="The first promise of a Rescuer." />
+          <N from={PROM.n} dur={200} text="God’s first promise: a Rescuer would come." />
         </>
       }
     >
@@ -1284,30 +1218,7 @@ const Promise_: React.FC = () => {
           clamp,
         )}
       />
-      <Spark
-        id="pipP"
-        x={interpolate(
-          frame,
-          [PROM.fall[1] + 10, PROM.fall[1] + 70],
-          [960, 1010],
-          ease,
-        )}
-        y={pipY + Math.sin(frame / 16) * 5}
-        r={28}
-        brow={landed ? -0.3 : -0.9}
-        mouth={
-          landed
-            ? interpolate(
-                frame,
-                [PROM.fall[1] + 40, PROM.fall[1] + 70],
-                [-0.2, 0.7],
-                clamp,
-              )
-            : -0.6
-        }
-        lookX={landed ? 0.7 : 0}
-        lookY={landed ? 0.8 : -0.8}
-      />
+      
     </Stage>
   );
 };
@@ -1349,12 +1260,15 @@ const Grace: React.FC = () => {
         </>
       }
       over={
-        <V
-          from={GRACE.v}
-          dur={250}
-          text="Unto Adam also and to his wife did the LORD God make coats of skins, and clothed them."
-          r="GENESIS 3:21"
-        />
+        <>
+          <V
+            from={GRACE.v}
+            dur={250}
+            text="Unto Adam also and to his wife did the LORD God make coats of skins, and clothed them."
+            r="GENESIS 3:21"
+          />
+          <N from={GRACE.v + 262} dur={136} text="God covered their shame Himself." />
+        </>
       }
     >
       <Tube c={G.skin} w={5}>
@@ -1399,22 +1313,13 @@ const Grace: React.FC = () => {
           lookY: -0.5 * (1 - look),
         }}
       />
-      <Spark
-        id="pipG"
-        x={1240}
-        y={520 + Math.sin(frame / 15) * 6}
-        r={28}
-        brow={-0.4}
-        mouth={frame > GRACE.coat + 40 ? 0.9 : 0.2}
-        lookX={-0.8}
-        lookY={0.4}
-      />
+      
     </Stage>
   );
 };
 
 // ----------------------------------------------------------------------------
-// 9 East of Eden: the cherub and the turning sword. Pip leaves with them.
+// 9 East of Eden: the cherub and the turning sword.
 // ----------------------------------------------------------------------------
 export const EAST = {
   v: 20,
@@ -1487,22 +1392,6 @@ const East: React.FC = () => {
   const ax = 860 - 680 * wk;
   const ex = ax + 130;
   const moving = frame > EAST.walk[0] && frame < EAST.walk[1];
-  const paused = frame >= EAST.pause[0] && frame < EAST.follow;
-  const pAt = (f: number) =>
-    860 - 680 * interpolate(f, EAST.walk, [0, 1], clamp) + 260;
-  const stopX = pAt(EAST.pause[0]) + 60;
-  const px =
-    frame < EAST.pause[0]
-      ? ax + 260
-      : frame < EAST.follow
-        ? pAt(EAST.pause[0]) + interpolate(frame, EAST.pause, [0, 60], ease)
-        : interpolate(
-            frame,
-            [EAST.follow, EAST.follow + 90],
-            [stopX, ax + 70],
-            { ...clamp, easing: (t) => 1 - (1 - t) ** 2 },
-          );
-  const lookBack = paused ? 1 : frame >= EAST.follow ? -1 : -0.6;
   return (
     <Stage
       vig="v9"
@@ -1518,12 +1407,15 @@ const East: React.FC = () => {
         </g>
       }
       over={
-        <V
-          from={EAST.v}
-          dur={280}
-          text="he placed at the east of the garden of Eden Cherubims, and a flaming sword which turned every way, to keep the way of the tree of life."
-          r="GENESIS 3:24"
-        />
+        <>
+          <V
+            from={EAST.v}
+            dur={280}
+            text="he placed at the east of the garden of Eden Cherubims, and a flaming sword which turned every way, to keep the way of the tree of life."
+            r="GENESIS 3:24"
+          />
+          <N from={EAST.v + 296} dur={180} text="They had to leave. But God wasn’t finished." />
+        </>
       }
     >
       <Tube c={G.skin} w={5}>
@@ -1564,20 +1456,7 @@ const East: React.FC = () => {
           lookX: frame > 120 && frame < 170 ? 0.8 : -0.8,
         }}
       />
-      <Spark
-        id="pipE"
-        x={px}
-        y={520 + Math.sin(frame / 14) * 8}
-        r={28}
-        angle={frame >= EAST.follow && frame < EAST.follow + 90 ? Math.PI : 0}
-        trail={frame >= EAST.follow && frame < EAST.follow + 90 ? 110 : 0}
-        wave={30}
-        amp={5}
-        phase={-frame * 0.8}
-        brow={paused ? -0.9 : -0.4}
-        mouth={paused ? -0.4 : frame >= EAST.follow + 60 ? 0.6 : 0}
-        lookX={lookBack}
-      />
+      
     </Stage>
   );
 };
@@ -1705,79 +1584,57 @@ export const WhereAreYou: React.FC = () => (
         fadeOut={30}
       />
 
-      {/* Verses */}
-      {[
-        T.rule + RULE.v,
-        T.bite + BITE.v,
-        T.bite + BITE.v2,
-        T.where + WHERE.v1,
-        T.where + WHERE.v2,
-        T.cost + COST.v1,
-        T.cost + COST.v2,
-        T.cost + COST.v3,
-        T.promise + PROM.v,
-        T.grace + GRACE.v,
-        T.east + EAST.v,
-      ].map((f, i) => (
-        <Sfx key={`v${i}`} src="verse" at={f} vol={0.28} />
-      ))}
+      {/* God's word: a shimmer only for gift and promise, not on every verse */}
+      <Sfx src="shimmer1" at={T.rule + RULE.v} vol={0.28} />
+      <Sfx src="shimmer3" at={T.promise + PROM.v} vol={0.28} />
+      <Sfx src="shimmer4" at={T.grace + GRACE.v} vol={0.28} />
 
       {/* 1 Bright */}
       <Sfx src="chirp" at={20} vol={0.35} />
-      <Sfx src="sparkle" at={60} vol={0.3} />
-      <Sfx src="chirp" at={150} vol={0.3} />
-      <Sfx src="pop2" at={210} vol={0.3} />
-      {/* 2 Rule */}
-      <Sfx src="buzzon" at={T.rule + 40} vol={0.3} />
+      <Sfx src="wings" at={110} vol={0.35} />
+      {/* 2 Rule: one clear note as the ring closes round the tree */}
+      <Sfx src="bell4" at={T.rule + 40} vol={0.3} />
       {/* 3 Serpent */}
-      <Sfx src="hiss" at={T.serpent + SERP.emerge[0] + 30} vol={0.55} />
-      <Sfx src="hiss" at={T.serpent + SERP.v1 + 6} vol={0.4} />
-      <Sfx src="blip" at={T.serpent + SERP.shake[0]} vol={0.35} />
-      <Sfx src="blip" at={T.serpent + SERP.shake[0] + 14} vol={0.3} />
-      <Sfx src="hiss" at={T.serpent + SERP.v2 + 6} vol={0.45} />
+      <Sfx src="hiss" at={T.serpent + SERP.emerge[0] + 30} vol={0.5} />
+      <Sfx src="hiss" at={T.serpent + SERP.v1 + 6} vol={0.35} />
       <Sfx src="riser" at={T.serpent + SERP.glow[1] - 90} vol={0.25} />
-      {/* 4 Bite: then silence, then the first light ever to die */}
+      {/* 4 Bite: then silence, then the first lights ever to die (a falling line) */}
       <Sfx src="bite" at={T.bite + BITE.eat} vol={0.9} />
-      <Sfx src="bite" at={T.bite + BITE.adamEat} vol={0.8} />
+      <Sfx src="bite" at={T.bite + BITE.adamEat} vol={0.7} />
       <Sfx src="heart" at={T.bite + BITE.adamEat + 20} vol={0.55} />
-      <Sfx src="fizz" at={T.bite + BITE.die1} vol={0.7} />
-      <Sfx src="fizz" at={T.bite + BITE.die2} vol={0.6} />
-      <Sfx src="fizz" at={T.bite + BITE.die3} vol={0.55} />
-      <Sfx src="buzzon" at={T.bite + BITE.leaves} vol={0.35} />
+      <Sfx src="dim1" at={T.bite + BITE.die1} vol={0.55} />
+      <Sfx src="dim2" at={T.bite + BITE.die2} vol={0.5} />
+      <Sfx src="dim3" at={T.bite + BITE.die3} vol={0.5} />
       <Sfx src="sorrow" at={T.bite + BITE.v2 + 20} vol={0.45} />
+      <Sfx src="grow" at={T.bite + BITE.leaves} vol={0.2} />
       {/* 5 Where art thou? */}
-      <Sfx src="whoosh" at={T.where + WHERE.hide[0]} vol={0.35} />
-      <Sfx src="heart" at={T.where + 200} vol={0.4} />
-      <Sfx src="heart" at={T.where + 300} vol={0.45} />
-      <Sfx src="light" at={T.where + WHERE.big} vol={0.55} />
-      <Sfx src="hope" at={T.where + WHERE.rise[0]} vol={0.35} />
-      {/* 6 Cost */}
+      <Sfx src="rustle" at={T.where + WHERE.hide[0]} vol={0.5} />
+      <Sfx src="steps" at={T.where + WHERE.walk[0] + 20} vol={0.45} />
+      <Sfx src="steps" at={T.where + WHERE.walk[0] + 150} vol={0.4} />
+      <Sfx src="heart" at={T.where + 300} vol={0.4} />
+      <Sfx src="light" at={T.where + WHERE.big} vol={0.5} />
+      <Sfx src="dawn" at={T.where + WHERE.rise[0]} vol={0.35} />
+      {/* 6 Cost: blame, then one light after another goes dark, stepping down */}
       <Sfx src="whoosh" at={T.cost + COST.blame1} vol={0.3} />
-      <Sfx src="whoosh" at={T.cost + COST.blame2} vol={0.3} />
+      <Sfx src="thud" at={T.cost + COST.blame2 + 10} vol={0.35} />
       {COST.dark.map((f, i) => (
-        <Sfx key={`d${i}`} src="fizz" at={T.cost + f} vol={0.5} />
+        <Sfx key={`d${i}`} src={`dim${1 + Math.floor((i * 4) / COST.dark.length)}`} at={T.cost + f} vol={0.42} />
       ))}
-      <Sfx src="boom" at={T.cost + COST.dark[5]} vol={0.4} />
-      <Sfx src="rewind" at={T.cost + COST.thorns[0]} vol={0.2} />
+      <Sfx src="boom" at={T.cost + COST.dark[5]} vol={0.35} />
+      <Sfx src="thorns" at={T.cost + COST.thorns[0]} vol={0.5} />
       {/* 7 Promise */}
-      <Sfx src="hiss" at={T.promise + PROM.recoil} vol={0.4} />
-      <Sfx src="sparkle" at={T.promise + PROM.fall[0]} vol={0.4} />
-      <Sfx src="chime" at={T.promise + PROM.fall[1]} vol={0.55} />
-      <Sfx src="hope" at={T.promise + PROM.fall[1] + 30} vol={0.5} />
+      <Sfx src="hiss" at={T.promise + PROM.recoil} vol={0.35} />
+      <Sfx src="stars" at={T.promise + PROM.fall[0]} vol={0.4} />
+      <Sfx src="chime" at={T.promise + PROM.fall[1]} vol={0.5} />
+      <Sfx src="hope" at={T.promise + PROM.fall[1] + 30} vol={0.45} />
       {/* 8 Grace */}
-      <Sfx src="buzzon" at={T.grace + GRACE.coat} vol={0.4} />
-      <Sfx src="hope" at={T.grace + GRACE.coat + 40} vol={0.4} />
+      <Sfx src="harp" at={T.grace + GRACE.coat} vol={0.4} />
       {/* 9 East */}
-      <Sfx src="whoosh" at={T.east + EAST.follow} vol={0.35} />
+      <Sfx src="bigwings" at={T.east + 8} vol={0.4} />
       <Sfx src="swell" at={T.title - 70} vol={0.3} />
 
       {/* Title */}
-      {titleLetters("WHERE ARE YOU?").map((f, i) =>
-        f >= 0 ? (
-          <Sfx key={`l${i}`} src="buzzon" at={T.title + f} vol={0.5} />
-        ) : null,
-      )}
-      <Sfx src="fizz" at={T.title + TITLE_OFF} vol={0.5} />
+      <TitleSounds word="WHERE ARE YOU?" at={T.title} />
     </AbsoluteFill>
   </LookContext.Provider>
 );

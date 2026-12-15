@@ -8,8 +8,8 @@ import {
 } from "remotion";
 import { Bed, Sfx } from "../film/audio";
 import { CHANNEL_LOOK, LookContext } from "../film/looks";
-import { Letterbox, NarratorLine } from "../film/Overlays";
-import { Hud, ShadowSpark, Spark, Tag } from "../older/neon";
+import { Letterbox } from "../film/Overlays";
+import { Hud, ShadowSpark, Tag } from "../older/neon";
 import { Sheep } from "./creatures";
 import {
   clamp,
@@ -20,11 +20,11 @@ import {
   Glow,
   NeonTitle,
   Person,
+  PipSays,
   Presence,
   Scripture,
-  titleLetters,
+  TitleSounds,
   TITLE_DUR,
-  TITLE_OFF,
   Tube,
   Vignette,
 } from "./kit";
@@ -110,7 +110,7 @@ const N: React.FC<{ from: number; dur: number; text: string }> = ({
   text,
 }) => (
   <Sequence from={from} durationInFrames={dur} layout="none">
-    <NarratorLine text={text} />
+    <PipSays text={text} />
   </Sequence>
 );
 
@@ -299,7 +299,6 @@ const Brothers: React.FC = () => {
   const walking = frame > BRO.grow[0] && frame < BRO.grow[1];
   const bob = (o: number) =>
     walking ? -Math.abs(Math.sin((frame + o) / 5)) * 6 : 0;
-  const pipX = 960 + Math.sin(frame / 40) * 160 * g;
   return (
     <Stage
       vig="k1"
@@ -312,6 +311,7 @@ const Brothers: React.FC = () => {
             text="And Abel was a keeper of sheep, but Cain was a tiller of the ground."
             r="GENESIS 4:2"
           />
+          <N from={30} dur={150} text="Adam and Eve had two sons." />
         </>
       }
     >
@@ -367,16 +367,7 @@ const Brothers: React.FC = () => {
         o={flickerOn(frame, BRO.abel, "ka")}
         p={{ mouth: 0.8, lookX: g > 0.9 ? 0.6 : 0.4 }}
       />
-      <Spark
-        id="pipK1"
-        x={pipX}
-        y={560 + Math.sin(frame / 14) * 10}
-        r={26}
-        brow={-0.3}
-        mouth={1}
-        lookX={Math.cos(frame / 40)}
-        lookY={0.4}
-      />
+      
       <Tag
         x={620}
         y={GROUND - 230}
@@ -488,6 +479,7 @@ const Offerings: React.FC = () => {
             text="But unto Cain and to his offering he had not respect."
             r="GENESIS 4:5"
           />
+          <N from={OFF.v4 + 156} dur={84} text="God saw the heart behind each gift." />
         </>
       }
     >
@@ -567,15 +559,7 @@ const Offerings: React.FC = () => {
             arms: 0.25 * beam,
           }}
         />
-        <Spark
-          id="pipK2"
-          x={960}
-          y={570 + Math.sin(frame / 15) * 8}
-          r={26}
-          brow={frame > OFF.fall ? -0.9 : -0.3}
-          mouth={frame > OFF.fall ? -0.4 : 0.6}
-          lookX={frame > OFF.fall ? -0.8 : frame > OFF.beam ? 0.8 : 0}
-        />
+        
       </Cam>
     </Stage>
   );
@@ -624,7 +608,6 @@ const Door: React.FC = () => {
     ) / DOOR.stew.length;
   const k = frame < DOOR.emerge ? 0 : 0.35 + 0.65 * stew;
   const rk = interpolate(frame, DOOR.rise, [0, 1], ease);
-  const pipIn = interpolate(frame, [DOOR.block, DOOR.block + 30], [0, 1], ease);
   const doorX = TENT.x - 20;
   return (
     <Stage
@@ -656,6 +639,7 @@ const Door: React.FC = () => {
             text="And unto thee shall be his desire, and thou shalt rule over him."
             r="GENESIS 4:7"
           />
+          <N from={DOOR.v3 + 210} dur={146} text="God warned him. Cain chose anyway." />
         </>
       }
     >
@@ -686,29 +670,7 @@ const Door: React.FC = () => {
             lookY: frame < DOOR.rise[0] ? 0.8 : 0,
           }}
         />
-        <Spark
-          id="pipK3"
-          x={interpolate(
-            frame,
-            [DOOR.block, DOOR.block + 30],
-            [880, doorX - 200],
-            ease,
-          )}
-          y={
-            interpolate(
-              frame,
-              [DOOR.block, DOOR.block + 30],
-              [520, GROUND - 120],
-              ease,
-            ) +
-            Math.sin(frame / 12) * 4
-          }
-          r={26}
-          brow={pipIn > 0.5 ? 1 : -0.6}
-          mouth={pipIn > 0.5 ? -0.5 : -0.3}
-          lookX={pipIn > 0.5 ? 1 : 0.6}
-          squash={pipIn > 0.9 ? -0.15 : 0}
-        />
+        
       </Cam>
     </Stage>
   );
@@ -764,20 +726,7 @@ const FieldScene: React.FC = () => {
           p={{ lookX: -0.6, mouth: 0.4 }}
           y={GROUND + bob(3)}
         />
-        <Spark
-          id="pipK4"
-          x={2500 - 200 * wk}
-          y={560 + Math.sin(frame / 10) * 8}
-          r={30}
-          angle={Math.PI}
-          trail={120}
-          wave={30}
-          amp={5}
-          phase={-frame * 0.8}
-          brow={-0.9}
-          mouth={-0.5}
-          lookX={-1}
-        />
+        
       </Cam>
     </Stage>
   );
@@ -859,16 +808,7 @@ const Question: React.FC = () => {
             slump: frame > Q.v3 ? 0.6 : 0.2,
           }}
         />
-        <Spark
-          id="pipK5"
-          x={1220}
-          y={640 + Math.sin(frame / 15) * 6}
-          r={26}
-          brow={-1}
-          mouth={-0.8}
-          lookY={0.8}
-          lookX={frame > Q.cry ? 0 : -0.6}
-        />
+        
       </Cam>
     </Stage>
   );
@@ -924,16 +864,7 @@ const Mercy: React.FC = () => {
           lookX: frame < 120 ? Math.sin(frame / 6) * 0.8 : 0,
         }}
       />
-      <Spark
-        id="pipK6"
-        x={1180}
-        y={560 + Math.sin(frame / 15) * 6}
-        r={26}
-        brow={-0.6}
-        mouth={frame > MERCY.mark + 20 ? 0.3 : -0.4}
-        lookX={-0.9}
-        lookY={0.3}
-      />
+      
     </Stage>
   );
 };
@@ -967,7 +898,6 @@ const Seth: React.FC = () => {
     easing: (t) => 1 - (1 - t) ** 3,
   });
   const pop = interpolate(frame, [70, 78, 90], [0, 1, 0], clamp);
-  const lit = HOMES.filter((h) => frame >= h.at).length;
   const babyO = flickerOn(frame, SETH.baby, "seth");
   return (
     <Stage
@@ -992,6 +922,7 @@ const Seth: React.FC = () => {
             text="For God, said she, hath appointed me another seed instead of Abel,"
             r="GENESIS 4:25"
           />
+          <N from={SETH.v1 + 232} dur={78} text="A new son. A new beginning." />
           <V
             from={SETH.v2}
             dur={260}
@@ -1074,17 +1005,7 @@ const Seth: React.FC = () => {
             <path d="M -39 1 Q -34 5 -29 1" />
           </Tube>
         </g>
-        <Spark
-          id="pipK7"
-          x={1200}
-          y={560 + Math.sin(frame / 14) * 8}
-          r={26 + 4 * Math.min(1, lit / 10)}
-          halo={1 + Math.min(1, lit / 12) * 0.8}
-          brow={-0.3}
-          mouth={1}
-          lookX={-0.7}
-          lookY={0.5}
-        />
+        
       </Cam>
     </Stage>
   );
@@ -1205,54 +1126,32 @@ export const Keeper: React.FC = () => (
         fadeOut={90}
       />
 
-      {/* Verses */}
-      {[
-        T.brothers + BRO.v,
-        T.offerings + OFF.v1,
-        T.offerings + OFF.v2,
-        T.offerings + OFF.v3,
-        T.offerings + OFF.v4,
-        T.door + DOOR.v1,
-        T.door + DOOR.v2,
-        T.door + DOOR.v3,
-        T.field + FIELD.v,
-        T.question + Q.v1,
-        T.question + Q.v3,
-        T.mercy + MERCY.v2,
-        T.seth + SETH.v1,
-        T.seth + SETH.v2,
-      ].map((f, i) => (
-        <Sfx key={`v${i}`} src="verse" at={f} vol={0.28} />
-      ))}
+      {/* God's word: a shimmer only where God speaks or gives */}
+      <Sfx src="shimmer2" at={T.offerings + OFF.v3} vol={0.28} />
+      <Sfx src="shimmer1" at={T.door + DOOR.v1} vol={0.28} />
+      <Sfx src="shimmer3" at={T.mercy + MERCY.v2} vol={0.28} />
+      <Sfx src="shimmer4" at={T.seth + SETH.v2} vol={0.28} />
 
-      {/* 1 Brothers */}
-      <Sfx src="buzzon" at={BRO.cain} vol={0.4} />
-      <Sfx src="buzzon" at={BRO.abel} vol={0.4} />
+      {/* 1 Brothers: each son his own note */}
+      <Sfx src="pluck1" at={BRO.cain} vol={0.45} />
+      <Sfx src="pluck5" at={BRO.abel} vol={0.45} />
       <Sfx src="tick" at={BRO.grow[0] + 30} vol={0.25} />
-      {[0, 1, 2].map((i) => (
-        <Sfx
-          key={`s${i}`}
-          src="buzzon"
-          at={BRO.grow[0] + 120 + i * 30}
-          vol={0.3}
-        />
-      ))}
+      <Sfx src="grow" at={BRO.grow[0] + 120} vol={0.3} />
       <Sfx src="bleat" at={BRO.grow[0] + 190} vol={0.45} />
-      <Sfx src="buzzon" at={BRO.tags} vol={0.3} />
-      <Sfx src="buzzon" at={BRO.tags + 20} vol={0.3} />
+      <Sfx src="bell3" at={BRO.tags} vol={0.25} />
+      <Sfx src="bell5" at={BRO.tags + 20} vol={0.25} />
 
       {/* 2 Offerings */}
-      <Sfx src="buzzon" at={T.offerings + 30} vol={0.35} />
+      <Sfx src="pluck3" at={T.offerings + 30} vol={0.35} />
       <Sfx src="bleat" at={T.offerings + OFF.v2 + 26} vol={0.4} />
       <Sfx src="light" at={T.offerings + OFF.beam - 4} vol={0.5} />
       <Sfx src="sorrow" at={T.offerings + OFF.fall} vol={0.45} />
 
-      {/* 3 The door */}
+      {/* 3 The door: a heartbeat that builds */}
       {DOOR.stew.map((f, i) => (
-        <Sfx key={`h${i}`} src="heart" at={T.door + f} vol={0.45 + i * 0.1} />
+        <Sfx key={`h${i}`} src="heart" at={T.door + f} vol={0.4 + i * 0.1} />
       ))}
       <Sfx src="hiss" at={T.door + DOOR.emerge + 4} vol={0.35} />
-      <Sfx src="whoosh" at={T.door + DOOR.block} vol={0.35} />
       <Sfx src="riser" at={T.door + DOOR.rise[0] - 30} vol={0.25} />
 
       {/* 4 The field: one fizz, then nothing at all */}
@@ -1260,37 +1159,31 @@ export const Keeper: React.FC = () => (
       <Sfx src="fizz" at={T.field + FIELD.out} vol={0.75} />
 
       {/* 5 The question */}
-      <Sfx src="light" at={T.question + Q.v1 - 6} vol={0.4} />
+      <Sfx src="swell" at={T.question + Q.v1 - 20} vol={0.35} />
       <Sfx src="heart" at={T.question + Q.cry} vol={0.5} />
-      <Sfx src="heart" at={T.question + Q.cry + 45} vol={0.45} />
 
       {/* 6 Mercy */}
-      <Sfx src="heart" at={T.mercy + 30} vol={0.4} />
       <Sfx src="chime" at={T.mercy + MERCY.mark} vol={0.5} />
-      <Sfx src="hope" at={T.mercy + MERCY.look} vol={0.45} />
+      <Sfx src="dawn" at={T.mercy + MERCY.look} vol={0.35} />
 
-      {/* 7 Seth */}
+      {/* 7 Seth: a baby, then homes light up across the land, climbing a bell scale */}
       <Sfx src="tick" at={T.seth + 10} vol={0.3} />
-      <Sfx src="ding" at={T.seth + 72} vol={0.4} />
-      <Sfx src="sparkle" at={T.seth + SETH.baby} vol={0.4} />
-      {HOMES.filter((_, i) => i % 3 === 0).map((h, i) => (
+      <Sfx src="birth" at={T.seth + SETH.baby} vol={0.35} />
+      {HOMES.filter((_, i) => i % 3 === 0)
+        .sort((p, q) => p.at - q.at)
+        .map((h, i) => (
         <Sfx
           key={`hm${i}`}
-          src="buzzon"
+          src={`bell${Math.min(8, i + 1)}`}
           at={T.seth + Math.floor(h.at)}
-          vol={0.3}
+          vol={0.26}
         />
       ))}
       <Sfx src="hope" at={T.seth + SETH.v2 + 60} vol={0.5} />
       <Sfx src="swell" at={T.title - 70} vol={0.3} />
 
       {/* Title */}
-      {titleLetters("KEEPER.").map((f, i) =>
-        f >= 0 ? (
-          <Sfx key={`l${i}`} src="buzzon" at={T.title + f} vol={0.5} />
-        ) : null,
-      )}
-      <Sfx src="fizz" at={T.title + TITLE_OFF} vol={0.5} />
+      <TitleSounds word="KEEPER." at={T.title} />
     </AbsoluteFill>
   </LookContext.Provider>
 );

@@ -8,8 +8,8 @@ import {
 } from "remotion";
 import { Bed, Sfx } from "../film/audio";
 import { CHANNEL_LOOK, LookContext } from "../film/looks";
-import { Letterbox, NarratorLine } from "../film/Overlays";
-import { Hud, Spark, Tag } from "../older/neon";
+import { Letterbox } from "../film/Overlays";
+import { Hud, Tag } from "../older/neon";
 import { Bird, Elephant, Fish, Giraffe, Lion, Rabbit, Sheep } from "./creatures";
 import {
   clamp,
@@ -20,11 +20,11 @@ import {
   Hills,
   NeonTitle,
   Person,
+  PipSays,
   Presence,
   Scripture,
-  titleLetters,
+  TitleSounds,
   TITLE_DUR,
-  TITLE_OFF,
   Tree,
   Tube,
   VERSE_DELAY,
@@ -32,7 +32,7 @@ import {
 } from "./kit";
 
 // ============================================================================
-// LET THERE BE. (Genesis 1-2)
+// The light God spoke on Day 1 came three days before the sun. Pip narrates.
 // Pip is the light God spoke on Day 1, three days before the sun.
 // ============================================================================
 
@@ -93,7 +93,7 @@ const V: React.FC<{
 
 const N: React.FC<{ from: number; dur: number; text: string }> = ({ from, dur, text }) => (
   <Sequence from={from} durationInFrames={dur} layout="none">
-    <NarratorLine text={text} />
+    <PipSays text={text} />
   </Sequence>
 );
 
@@ -161,6 +161,37 @@ const StarsField: React.FC<{ n: number; seed: string; o?: number; start?: number
           />
         );
       })}
+    </g>
+  );
+};
+
+// The light of Day 1: pure light, no face. (Pip tells the story; Pip is not in it.)
+const LightOrb: React.FC<{ x: number; y: number; r: number; o?: number }> = ({ x, y, r, o = 1 }) => {
+  const frame = useCurrentFrame();
+  if (r <= 0.5) return null;
+  return (
+    <g opacity={o}>
+      <defs>
+        <radialGradient id="orbCore">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity={1} />
+          <stop offset="55%" stopColor="#fff4d6" stopOpacity={0.95} />
+          <stop offset="100%" stopColor={G.glory} stopOpacity={0.6} />
+        </radialGradient>
+      </defs>
+      <Tube c={G.glory} w={Math.max(2, r * 0.08)}>
+        {new Array(12).fill(0).map((_, i) => {
+          const a = (i / 12) * Math.PI * 2 + frame / 260;
+          const l = r * (0.45 + 0.25 * Math.sin(frame / 11 + i * 1.9));
+          const r0 = r * 1.3;
+          return (
+            <path
+              key={i}
+              d={`M ${(x + Math.cos(a) * r0).toFixed(1)} ${(y + Math.sin(a) * r0).toFixed(1)} L ${(x + Math.cos(a) * (r0 + l)).toFixed(1)} ${(y + Math.sin(a) * (r0 + l)).toFixed(1)}`}
+            />
+          );
+        })}
+      </Tube>
+      <circle cx={x} cy={y} r={r} fill="url(#orbCore)" />
     </g>
   );
 };
@@ -253,7 +284,7 @@ const Deep: React.FC = () => {
 };
 
 // ----------------------------------------------------------------------------
-// 2 Let there be light: Pip is born
+// 2 Let there be light
 // ----------------------------------------------------------------------------
 export const LIGHT = { v1: 16, flash: 150, born: 158, open: 206, v2: 168, split: 292, v3: 300 };
 
@@ -263,10 +294,7 @@ const Light: React.FC = () => {
   const flash = interpolate(frame, [LIGHT.flash - 2, LIGHT.flash + 2, LIGHT.flash + 55], [0, 1, 0], clamp);
   const waters = interpolate(frame, [0, 20, LIGHT.flash, LIGHT.flash + 30], [1, 0.6, 0.6, 0], clamp);
   const r = interpolate(frame, [LIGHT.born, LIGHT.born + 26], [0, 62], { ...clamp, easing: (t) => 1 - (1 - t) ** 3 });
-  const squash = frame > LIGHT.born && frame < LIGHT.born + 40 ? 0.25 * Math.sin((frame - LIGHT.born) / 3) * Math.exp(-(frame - LIGHT.born) / 14) : 0;
-  const blink = interpolate(frame, [LIGHT.open, LIGHT.open + 6], [1, 0], clamp);
-  const lookY = interpolate(frame, [212, 224, 250, 266], [0, 0.8, 0.8, -1], clamp);
-  const lookX = frame > LIGHT.split ? Math.sin((frame - LIGHT.split) / 22) * 0.9 : 0;
+  const pulse = frame > LIGHT.born && frame < LIGHT.born + 40 ? 0.25 * Math.sin((frame - LIGHT.born) / 3) * Math.exp(-(frame - LIGHT.born) / 14) : 0;
   const split = interpolate(frame, [LIGHT.split, LIGHT.split + 40], [0, 1], ease);
   const bob = Math.sin(frame / 18) * 8;
   return (
@@ -306,21 +334,7 @@ const Light: React.FC = () => {
       }
     >
       <DeepWaters o={waters} />
-      {r > 1 ? (
-        <Spark
-          id="pipBorn"
-          x={960}
-          y={600 + (frame > LIGHT.open ? bob : 0)}
-          r={r}
-          blink={blink}
-          lookY={lookY}
-          lookX={lookX}
-          brow={-0.35}
-          mouth={interpolate(frame, [250, 280], [0.1, 0.9], clamp)}
-          squash={squash}
-          halo={1.1}
-        />
-      ) : null}
+      <LightOrb x={960} y={600 + (frame > LIGHT.open ? bob : 0)} r={r * 0.55 * (1 + pulse)} />
     </Stage>
   );
 };
@@ -336,7 +350,6 @@ const Day2: React.FC = () => {
   const upY = 560 - 250 * k;
   const loY = 560 + 240 * k;
   const ph = frame / 16;
-  const pipY = upY - 56 + Math.sin(frame / 12) * 4;
   return (
     <Stage
       vig="vD2"
@@ -360,16 +373,7 @@ const Day2: React.FC = () => {
           <path d={wave(loY + i * 70, 6, 70 + i * 10, ph * 0.8 + i)} />
         </Tube>
       ))}
-      <Spark
-        id="pip2"
-        x={960}
-        y={pipY}
-        r={40}
-        brow={-0.3}
-        mouth={interpolate(frame, DAY2.split, [0.4, 1.1], clamp)}
-        lookY={interpolate(frame, DAY2.split, [0.4, -0.6], clamp)}
-        squash={frame > DAY2.split[0] && frame < DAY2.split[0] + 24 ? -0.18 : 0}
-      />
+      
     </Stage>
   );
 };
@@ -407,14 +411,6 @@ const Day3: React.FC = () => {
   const frame = useCurrentFrame();
   const dy = interpolate(frame, DAY3.rise, [360, 0], ease);
   const ph = frame / 16;
-  // Pip weaves between the sprouts.
-  const px = interpolate(frame, [170, 420], [80, 1480], clamp);
-  const py = landY(px) - 150 - Math.abs(Math.sin(frame / 14)) * 90;
-  const vx = 1;
-  const vy = Math.cos(frame / 14) * Math.sign(Math.sin(frame / 14)) * -0.7;
-  const flying = frame >= 170 && frame < 420;
-  const hx = flying ? px : frame < 170 ? 80 : 1480;
-  const hy = flying ? py : frame < 170 ? landY(80) - 170 : landY(1480) - 160 + Math.sin(frame / 15) * 6;
   return (
     <Stage
       vig="vD3"
@@ -454,29 +450,13 @@ const Day3: React.FC = () => {
           seed={`t3${i}`}
         />
       ))}
-      {frame >= 60 ? (
-        <Spark
-          id="pip3"
-          x={hx}
-          y={hy}
-          r={34}
-          angle={flying ? Math.atan2(vy, vx) : 0}
-          trail={flying ? 160 : 0}
-          wave={36}
-          amp={7}
-          phase={-frame * 0.8}
-          brow={-0.3}
-          mouth={1}
-          lookX={flying ? 0.6 : 0}
-          o={interpolate(frame, [60, 80], [0, 1], clamp)}
-        />
-      ) : null}
+      
     </Stage>
   );
 };
 
 // ----------------------------------------------------------------------------
-// 5 Day 4: sun, moon and stars. Pip was here first.
+// 5 Day 4: sun, moon and stars. The light of Day 1 was here first.
 // ----------------------------------------------------------------------------
 const V4 = 20;
 // Words: And God made two great lights; the greater light ... (rate 5)
@@ -493,8 +473,6 @@ const Day4: React.FC = () => {
   const frame = useCurrentFrame();
   const sunO = flickerOn(frame, DAY4.sun, "sun");
   const moonO = flickerOn(frame, DAY4.moon, "moon");
-  const startle = frame >= DAY4.sun && frame < DAY4.sun + 30;
-  const lookX = frame < DAY4.sun ? 0 : frame < DAY4.moon ? 1 : frame < DAY4.stars ? -1 : interpolate(frame, [DAY4.n, DAY4.n + 20], [0, 0.9], clamp);
   return (
     <Stage
       vig="vD4"
@@ -519,7 +497,7 @@ const Day4: React.FC = () => {
             text="And God made two great lights; the greater light to rule the day, and the lesser light to rule the night: he made the stars also."
             r="GENESIS 1:16"
           />
-          <N from={DAY4.n} dur={200} text="He was here before the sun." />
+          <N from={DAY4.n} dur={200} text="Light came first: three days before the sun." />
         </>
       }
     >
@@ -553,17 +531,8 @@ const Day4: React.FC = () => {
           <circle cx={392} cy={268} r={7} />
         </Tube>
       </g>
-      <Spark
-        id="pip4"
-        x={820}
-        y={540 + Math.sin(frame / 18) * 6}
-        r={30}
-        brow={startle ? -0.8 : -0.25}
-        mouth={startle ? -0.2 : frame > DAY4.n ? 1 : 0.5}
-        lookX={lookX}
-        lookY={frame < DAY4.sun ? -0.6 : 0}
-        squash={startle ? -0.2 * Math.exp(-(frame - DAY4.sun) / 8) : 0}
-      />
+      
+      <LightOrb x={820} y={540 + Math.sin(frame / 18) * 6} r={24} />
       <Tag
         x={820}
         y={575}
@@ -601,6 +570,7 @@ const Day5: React.FC = () => {
             text="Let the waters bring forth abundantly the moving creature that hath life, and fowl that may fly above the earth"
             r="GENESIS 1:20"
           />
+          <N from={250} dur={80} text="Every bird, every fish: His idea." />
         </>
       }
     >
@@ -652,21 +622,7 @@ const Day5: React.FC = () => {
         t={frame}
         o={flickerOn(frame, DAY5.buddy, "buddy")}
       />
-      <Spark
-        id="pip5"
-        x={px}
-        y={py}
-        r={32}
-        angle={0}
-        trail={140}
-        wave={34}
-        amp={6}
-        phase={-frame * 0.6}
-        brow={-0.3}
-        mouth={1}
-        lookX={frame > DAY5.buddy + 10 ? 0.9 : 0.3}
-        lookY={frame > DAY5.buddy + 10 ? -0.4 : 0}
-      />
+      
     </Stage>
   );
 };
@@ -680,7 +636,6 @@ const Day6: React.FC = () => {
   const frame = useCurrentFrame();
   const a = DAY6.animals;
   const on = (i: number) => flickerOn(frame, a[i], `an${i}`);
-  const px = 1160 + Math.sin(frame / 40) * 270;
   return (
     <Stage
       vig="vD6"
@@ -704,16 +659,7 @@ const Day6: React.FC = () => {
         <Rabbit x={1430} y={landY(1430)} s={1} t={frame} o={on(4)} />
         <Sheep x={1630} y={landY(1630)} s={0.8} t={frame + 20} o={on(5)} flip />
       </g>
-      <Spark
-        id="pip6"
-        x={px}
-        y={460 + Math.sin(frame / 13) * 20}
-        r={30}
-        brow={-0.3}
-        mouth={1}
-        lookY={0.7}
-        lookX={Math.cos(frame / 40) * 0.8 - 0.3}
-      />
+      
     </Stage>
   );
 };
@@ -733,7 +679,6 @@ const Adam: React.FC = () => {
   const breathK = interpolate(frame, [ADAM.breath, ADAM.alive], [0, 1], ease);
   const headY = ADAM_P.y - ADAM_S * 330;
   const blink = interpolate(frame, [ADAM.open, ADAM.open + 6], [1, 0], clamp);
-  const pip = { x: 1240, y: 520 + Math.sin(frame / 14) * 10 * (frame > ADAM.smile ? 2 : 1) };
   return (
     <Stage
       vig="vAdam"
@@ -754,7 +699,7 @@ const Adam: React.FC = () => {
             r="GENESIS 2:7"
             rate={6}
           />
-          <N from={ADAM.n} dur={94} text="The first thing he saw was light." />
+          <N from={ADAM.n} dur={94} text="His first sight was his Maker’s light." />
         </>
       }
     >
@@ -801,23 +746,14 @@ const Adam: React.FC = () => {
         seed="adam"
         o={alive}
         p={{
-          blink: frame < ADAM.open + 6 ? blink : undefined,
-          lookX: frame > ADAM.open + 14 ? 0.9 : 0,
-          lookY: frame > ADAM.open + 14 ? -0.6 : 0,
+          blink: frame < ADAM.open + 6 ? blink : 0,
+          lookX: frame > ADAM.open + 14 ? 0.15 : 0,
+          lookY: frame > ADAM.open + 14 ? -0.55 : 0,
           mouth: interpolate(frame, [ADAM.smile, ADAM.smile + 20], [0, 1], clamp),
           brow: interpolate(frame, [ADAM.open, ADAM.open + 20], [0, -0.3], clamp),
         }}
       />
-      <Spark
-        id="pipA"
-        x={pip.x}
-        y={pip.y}
-        r={30}
-        brow={-0.3}
-        mouth={frame > ADAM.open ? 1 : 0.4}
-        lookX={-0.8}
-        lookY={0.5}
-      />
+      
     </Stage>
   );
 };
@@ -900,16 +836,7 @@ const Eve: React.FC = () => {
           brow: -0.3,
         }}
       />
-      <Spark
-        id="pipE"
-        x={965}
-        y={430 + Math.sin(frame / 12) * 10}
-        r={30}
-        brow={-0.35}
-        mouth={frame > 240 ? 1 : 0.5}
-        lookY={0.6}
-        lookX={Math.sin(frame / 30) * 0.8}
-      />
+      
     </Stage>
   );
 };
@@ -928,10 +855,7 @@ const EDEN_TREES = [
 const LIFE = { x: 830, s: 1.05 };
 const KNOW = { x: 1140, s: 1.05 };
 
-const EdenWorld: React.FC<{ dim?: number; pipAt?: { x: number; y: number; blink: number; mouth: number } }> = ({
-  dim = 0,
-  pipAt,
-}) => {
+const EdenWorld: React.FC<{ dim?: number }> = ({ dim = 0 }) => {
   const frame = useCurrentFrame();
   const riverPts: string[] = [];
   for (let x = -40; x <= 1960; x += 16) riverPts.push(`${x === -40 ? "M" : "L"} ${x} ${(960 + Math.sin(x / 110 + frame / 20) * 8).toFixed(1)}`);
@@ -961,9 +885,7 @@ const EdenWorld: React.FC<{ dim?: number; pipAt?: { x: number; y: number; blink:
       {new Array(3).fill(0).map((_, i) => (
         <Bird key={i} x={((random(`eb${i}`) * 1900 + frame * (1.6 + i * 0.3)) % 2200) - 140} y={220 + i * 90} s={0.5} c={i % 2 ? G.gold : "#fff"} t={frame + i * 9} />
       ))}
-      {pipAt ? (
-        <Spark id="pipEden" x={pipAt.x} y={pipAt.y} r={28} brow={-0.3} mouth={pipAt.mouth} blink={pipAt.blink} />
-      ) : null}
+      
     </g>
   );
 };
@@ -993,7 +915,7 @@ const Eden: React.FC = () => {
       }
     >
       <g transform={`translate(960 700) scale(${zoom}) translate(-960 -700)`}>
-        <EdenWorld pipAt={{ x: 980 + Math.sin(frame / 30) * 140, y: 420 + Math.sin(frame / 13) * 16, blink: 0, mouth: 1 }} />
+        <EdenWorld />
         <Tag
           x={LIFE.x - 30}
           y={560}
@@ -1024,9 +946,6 @@ const Eden: React.FC = () => {
 export const REST = { v: 10, perch: [60, 130] as [number, number], sleep: 160 };
 const Rest: React.FC = () => {
   const frame = useCurrentFrame();
-  const k = interpolate(frame, REST.perch, [0, 1], ease);
-  const x = 980 + (LIFE.x - 980) * k;
-  const y = 430 + (468 - 430) * k - Math.sin(k * Math.PI) * 70;
   return (
     <Stage
       vig="vRest"
@@ -1050,10 +969,7 @@ const Rest: React.FC = () => {
     >
       <StarsField n={120} seed="rest" start={40} spread={120} />
       <g transform="translate(960 700) scale(1.06) translate(-960 -700)">
-        <EdenWorld
-          dim={interpolate(frame, [0, 120], [0, 1], clamp)}
-          pipAt={{ x, y, blink: interpolate(frame, [REST.sleep, REST.sleep + 20], [0, 1], clamp), mouth: 0.7 }}
-        />
+        <EdenWorld dim={interpolate(frame, [0, 120], [0, 1], clamp)} />
       </g>
     </Stage>
   );
@@ -1108,101 +1024,76 @@ export const LetThereBe: React.FC = () => (
       <Bed src="garden" from={T.eden} to={T.rest + 200} vol={0.34} fadeIn={30} fadeOut={60} />
       <Bed src="holy" from={T.rest} to={T.title + TITLE_DUR - 4} vol={0.3} fadeIn={60} fadeOut={90} />
 
-      {/* Every verse arrives with a soft shimmer */}
-      {[
-        verseAt("deep", DEEP.v1),
-        verseAt("deep", DEEP.v2),
-        verseAt("deep", DEEP.v3),
-        verseAt("light", LIGHT.v1),
-        verseAt("light", LIGHT.v3),
-        verseAt("day2", DAY2.v1),
-        verseAt("day2", DAY2.v2),
-        verseAt("day3", DAY3.v1),
-        verseAt("day3", DAY3.v2),
-        verseAt("day4", DAY4.v),
-        verseAt("day5", DAY5.v),
-        verseAt("day6", DAY6.v),
-        verseAt("adam", ADAM.v1),
-        verseAt("adam", ADAM.v2),
-        verseAt("eve", EVE.v),
-        verseAt("rest", REST.v),
-      ].map((f, i) => (
-        <Sfx key={`v${i}`} src="verse" at={f} vol={0.3} />
-      ))}
+      {/* God's word: a shimmer at the start of a new movement, never on every verse */}
+      <Sfx src="shimmer1" at={verseAt("deep", DEEP.v1)} vol={0.3} />
+      <Sfx src="shimmer3" at={verseAt("light", LIGHT.v1)} vol={0.3} />
+      <Sfx src="shimmer4" at={verseAt("day4", DAY4.v)} vol={0.28} />
+      <Sfx src="shimmer2" at={verseAt("adam", ADAM.v1)} vol={0.3} />
+      <Sfx src="shimmer3" at={verseAt("eden", EDEN.v)} vol={0.3} />
+
+      {/* The days of creation climb a bell scale, one note per day */}
+      <Sfx src="bell1" at={T.light + LIGHT.v3} vol={0.3} />
+      <Sfx src="bell2" at={T.day2 + 4} vol={0.3} />
+      <Sfx src="bell3" at={T.day3 + 4} vol={0.3} />
+      <Sfx src="bell4" at={T.day4 + 4} vol={0.3} />
+      <Sfx src="bell5" at={T.day5 + 4} vol={0.3} />
+      <Sfx src="bell6" at={T.day6 + 4} vol={0.3} />
+      <Sfx src="bell4" at={T.rest + 4} vol={0.22} />
+      <Sfx src="bell6" at={T.rest + 4} vol={0.26} />
+      <Sfx src="bell8" at={T.rest + 10} vol={0.2} />
 
       {/* 1-2 The deep, then light */}
       <Sfx src="whoosh" at={T.deep + DEEP.glide[0] + 10} vol={0.35} />
       <Sfx src="light" at={T.light + LIGHT.flash - 4} vol={0.9} />
-      <Sfx src="blip" at={T.light + LIGHT.open} vol={0.4} />
-      <Sfx src="pop2" at={T.light + 270} vol={0.3} />
-      <Sfx src="buzzon" at={T.light + LIGHT.v3} vol={0.35} />
 
-      {/* 3 Day 2 */}
-      <Sfx src="buzzon" at={T.day2 + 4} vol={0.35} />
-      <Sfx src="whoosh" at={T.day2 + DAY2.split[0]} vol={0.5} />
-      <Sfx src="riser" at={T.day2 + DAY2.split[0] - 20} vol={0.25} />
+      {/* 3 Day 2: the waters part */}
+      <Sfx src="riser" at={T.day2 + DAY2.split[0] - 20} vol={0.22} />
+      <Sfx src="splash" at={T.day2 + DAY2.split[0] + 6} vol={0.45} />
 
-      {/* 4 Day 3 */}
-      <Sfx src="buzzon" at={T.day3 + 4} vol={0.35} />
-      <Sfx src="boom" at={T.day3 + DAY3.rise[0] + 10} vol={0.35} />
-      {TUFTS.map((_, i) => (i % 3 === 0 ? <Sfx key={`g${i}`} src="tink2" at={T.day3 + DAY3.grass + i * 5} vol={0.18} /> : null))}
+      {/* 4 Day 3: land rises, grass, then each tree plucks the next harp note */}
+      <Sfx src="rumble" at={T.day3 + DAY3.rise[0] - 6} vol={0.4} />
+      <Sfx src="grow" at={T.day3 + DAY3.grass} vol={0.3} />
       {TREES3.map((_, i) => (
-        <Sfx key={`t${i}`} src="buzzon" at={T.day3 + DAY3.trees + i * 18} vol={0.35} />
+        <Sfx key={`t${i}`} src={`pluck${i + 1}`} at={T.day3 + DAY3.trees + i * 18} vol={0.4} />
       ))}
-      <Sfx src="whoosh" at={T.day3 + 168} vol={0.3} />
-      <Sfx src="chime" at={T.day3 + DAY3.v3 + 30} vol={0.4} />
+      <Sfx src="harp" at={T.day3 + DAY3.v3 + 30} vol={0.32} />
 
-      {/* 5 Day 4 */}
-      <Sfx src="buzzon" at={T.day4 + 4} vol={0.35} />
-      <Sfx src="light" at={T.day4 + DAY4.sun - 2} vol={0.55} />
-      <Sfx src="buzzon" at={T.day4 + DAY4.moon} vol={0.5} />
-      <Sfx src="sparkle" at={T.day4 + DAY4.stars} vol={0.45} />
-      <Sfx src="sparkle" at={T.day4 + DAY4.stars + 30} vol={0.3} />
-      <Sfx src="swell" at={T.day4 + DAY4.n - 30} vol={0.3} />
+      {/* 5 Day 4: sun, moon, stars */}
+      <Sfx src="dawn" at={T.day4 + DAY4.sun - 20} vol={0.4} />
+      <Sfx src="ding" at={T.day4 + DAY4.moon} vol={0.3} />
+      <Sfx src="stars" at={T.day4 + DAY4.stars} vol={0.4} />
 
-      {/* 6 Day 5 */}
-      <Sfx src="buzzon" at={T.day5 + 4} vol={0.35} />
-      {[0, 2, 4, 6].map((i) => (
-        <Sfx key={`f${i}`} src={`pop${(i % 3) + 1}`} at={T.day5 + DAY5.fish + i * 8} vol={0.3} />
-      ))}
-      {[0, 2, 4].map((i) => (
-        <Sfx key={`b${i}`} src="chirp" at={T.day5 + DAY5.birds + i * 10} vol={0.35} />
-      ))}
-      <Sfx src="chirp" at={T.day5 + DAY5.buddy + 4} vol={0.45} />
-      <Sfx src="chirp" at={T.day5 + DAY5.buddy + 90} vol={0.35} />
+      {/* 6 Day 5: water and wings */}
+      <Sfx src="splash" at={T.day5 + DAY5.fish} vol={0.4} />
+      <Sfx src="plop" at={T.day5 + DAY5.fish + 30} vol={0.25} />
+      <Sfx src="wings" at={T.day5 + DAY5.birds} vol={0.45} />
+      <Sfx src="chirp" at={T.day5 + DAY5.buddy + 4} vol={0.4} />
 
-      {/* 7 Day 6 animals */}
-      <Sfx src="buzzon" at={T.day6 + 4} vol={0.35} />
+      {/* 7 Day 6: each animal plucks a harp note, low (elephant) to high (rabbit) */}
       {DAY6.animals.map((f, i) => (
-        <Sfx key={`a${i}`} src="buzzon" at={T.day6 + f} vol={0.4} />
+        <Sfx key={`a${i}`} src={`pluck${i + 1}`} at={T.day6 + f} vol={0.4} />
       ))}
-      <Sfx src="bleat" at={T.day6 + DAY6.animals[3] + 16} vol={0.55} />
-      <Sfx src="bleat" at={T.day6 + DAY6.animals[5] + 30} vol={0.4} />
+      <Sfx src="bleat" at={T.day6 + DAY6.animals[3] + 16} vol={0.5} />
 
       {/* 8 Adam */}
       <Sfx src="sparkle" at={T.adam + ADAM.dust + 10} vol={0.25} />
       <Sfx src="breath" at={T.adam + ADAM.breath - 6} vol={0.75} />
-      <Sfx src="buzzon" at={T.adam + ADAM.alive} vol={0.4} />
-      <Sfx src="hope" at={T.adam + ADAM.open} vol={0.5} />
+      <Sfx src="birth" at={T.adam + ADAM.alive} vol={0.35} />
+      <Sfx src="hope" at={T.adam + ADAM.open} vol={0.45} />
 
       {/* 9 Eve */}
-      <Sfx src="sparkle" at={T.eve + EVE.orb[0]} vol={0.3} />
-      <Sfx src="breath" at={T.eve + EVE.alive - 50} vol={0.6} />
-      <Sfx src="buzzon" at={T.eve + EVE.alive} vol={0.4} />
-      <Sfx src="hope" at={T.eve + 240} vol={0.45} />
+      <Sfx src="riser" at={T.eve + EVE.orb[0] - 10} vol={0.2} />
+      <Sfx src="breath" at={T.eve + EVE.alive - 50} vol={0.5} />
+      <Sfx src="harp" at={T.eve + EVE.alive + 6} vol={0.35} />
 
       {/* 10-11 Eden and rest */}
-      <Sfx src="buzzon" at={T.eden + EDEN.tags} vol={0.3} />
-      <Sfx src="buzzon" at={T.eden + EDEN.tags + 40} vol={0.3} />
-      <Sfx src="verse" at={T.eden + EDEN.v} vol={0.35} />
-      <Sfx src="chime" at={T.eden + EDEN.v + 90} vol={0.4} />
+      <Sfx src="bell3" at={T.eden + EDEN.tags} vol={0.25} />
+      <Sfx src="bell5" at={T.eden + EDEN.tags + 40} vol={0.25} />
+      <Sfx src="chime" at={T.eden + EDEN.v + 90} vol={0.35} />
       <Sfx src="swell" at={T.title - 70} vol={0.3} />
 
       {/* Title */}
-      {titleLetters("LET THERE BE.").map((f, i) =>
-        f >= 0 ? <Sfx key={`l${i}`} src="buzzon" at={T.title + f} vol={0.5} /> : null,
-      )}
-      <Sfx src="fizz" at={T.title + TITLE_OFF} vol={0.5} />
+      <TitleSounds word="LET THERE BE." at={T.title} />
     </AbsoluteFill>
   </LookContext.Provider>
 );

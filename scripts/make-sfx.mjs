@@ -607,3 +607,245 @@ write(
   }),
   0.5,
 );
+
+// ===========================================================================
+// Variety pack: so the films never lean on one sound. Pitched families play
+// melodies instead of repeating; each kind of event gets its own sound.
+// ===========================================================================
+
+// Glass bells on a D major pentatonic scale (bell1 low .. bell8 high).
+[587.33, 659.26, 739.99, 880, 987.77, 1174.66, 1318.51, 1479.98].forEach((f, i) => {
+  write(
+    `bell${i + 1}`,
+    make(2.6, (t) => {
+      const a = Math.min(1, t / 0.003);
+      return a * (Math.exp(-t / 0.9) * Math.sin(TAU * f * t) + 0.35 * Math.exp(-t / 0.35) * Math.sin(TAU * f * 2.76 * t) + 0.12 * Math.exp(-t / 0.15) * Math.sin(TAU * f * 5.4 * t));
+    }),
+    0.5,
+  );
+});
+
+// Harp plucks (Karplus-Strong), pluck1 low .. pluck6 high.
+[196, 220, 293.66, 329.63, 369.99, 440].forEach((f, i) => {
+  const n = Math.round(RATE / f);
+  const buf = new Float32Array(n);
+  for (let k = 0; k < n; k++) buf[k] = noise();
+  let idx = 0;
+  write(
+    `pluck${i + 1}`,
+    make(2.0, () => {
+      const a = buf[idx];
+      const b = buf[(idx + 1) % n];
+      buf[idx] = 0.4985 * (a + b);
+      idx = (idx + 1) % n;
+      return a;
+    }),
+    0.5,
+  );
+});
+
+// A harp run up the scale (for grace and "it was good").
+{
+  const notes = [293.66, 369.99, 440, 587.33, 739.99, 880];
+  write(
+    "harp",
+    make(3.2, (t) => {
+      let s = 0;
+      notes.forEach((f, i) => {
+        const u = t - i * 0.09;
+        if (u > 0) s += Math.exp(-u / 0.8) * (Math.sin(TAU * f * u) + 0.25 * Math.sin(TAU * 2 * f * u)) * Math.min(1, u / 0.004);
+      });
+      return s;
+    }),
+    0.5,
+  );
+}
+
+// Bird wings: a quick flutter.
+{
+  const lp = lowpass(0.25);
+  write(
+    "wings",
+    make(0.9, (t) => {
+      const flap = Math.abs(Math.sin(TAU * 7 * t)) ** 3;
+      return flap * lp(noise()) * Math.sin(Math.PI * Math.min(1, t / 0.9));
+    }),
+    0.55,
+  );
+}
+
+// Big wings: the cherub. Slow, deep, wide.
+{
+  const lp = lowpass(0.06);
+  write(
+    "bigwings",
+    make(2.2, (t) => {
+      const flap = Math.abs(Math.sin(TAU * 1.4 * t)) ** 2;
+      return flap * lp(noise()) * Math.sin(Math.PI * Math.min(1, t / 2.2));
+    }),
+    0.7,
+  );
+}
+
+// Water: a fish splash with a few bubbles.
+{
+  const lp = lowpass(0.2);
+  write(
+    "splash",
+    make(1.0, (t) => {
+      const burst = lp(noise()) * Math.exp(-t / 0.12);
+      let bub = 0;
+      [0.12, 0.25, 0.41].forEach((d, i) => {
+        const u = t - d;
+        if (u > 0) bub += Math.exp(-u / 0.05) * Math.sin(TAU * (500 + i * 180 + 900 * u) * u);
+      });
+      return burst + 0.4 * bub;
+    }),
+    0.55,
+  );
+}
+
+// The land rising: a long low rumble that swells and settles.
+{
+  const lp = lowpass(0.012);
+  write(
+    "rumble",
+    make(3.0, (t) => {
+      const e = Math.sin(Math.PI * Math.min(1, t / 3.0)) ** 1.5;
+      return e * (6 * lp(noise()) + 0.5 * Math.sin(TAU * 41 * t) + 0.3 * Math.sin(TAU * 55 * t));
+    }),
+    0.8,
+  );
+}
+
+// Growing: a soft rising tone with air, for plants.
+{
+  const lp = lowpass(0.08);
+  let ph = 0;
+  write(
+    "grow",
+    make(1.8, (t) => {
+      ph += (TAU * (330 + 500 * (t / 1.8) ** 1.5)) / RATE;
+      const e = Math.sin(Math.PI * Math.min(1, t / 1.8));
+      return e * (0.6 * Math.sin(ph) + 0.25 * Math.sin(2 * ph) + 0.8 * lp(noise()));
+    }),
+    0.45,
+  );
+}
+
+// Leaves rustling (hiding in the bushes).
+{
+  const lp = lowpass(0.5);
+  write(
+    "rustle",
+    make(1.4, (t) => {
+      const grains = noise() > 0.82 ? 1 : 0.15;
+      return grains * lp(noise()) * Math.sin(Math.PI * Math.min(1, t / 1.4));
+    }),
+    0.55,
+  );
+}
+
+// Footsteps on soft ground: three slow, gentle steps.
+write(
+  "steps",
+  make(2.4, (t) => {
+    let s = 0;
+    [0.05, 0.85, 1.65].forEach((d) => {
+      const u = t - d;
+      if (u > 0) s += Math.exp(-u / 0.06) * (Math.sin(TAU * (70 - 30 * Math.min(1, u / 0.1)) * u) + 0.3 * noise());
+    });
+    return s;
+  }),
+  0.7,
+);
+
+// A light going out: a soft falling glide (three pitches, so a row of lights
+// dying sounds like a falling line, not one sound repeated).
+[[660, 330], [523.25, 261.63], [440, 220], [349.23, 174.61]].forEach(([a, b], i) => {
+  let ph = 0;
+  write(
+    `dim${i + 1}`,
+    make(1.3, (t) => {
+      const k = Math.min(1, t / 1.0);
+      ph += (TAU * (a + (b - a) * k * k)) / RATE;
+      const crackle = (noise() > 0.92 ? 1 : 0) * noise() * Math.exp(-t / 0.15) * 0.3;
+      return Math.exp(-t / 0.45) * Math.min(1, t / 0.01) * (Math.sin(ph) + 0.2 * Math.sin(3 * ph)) + crackle;
+    }),
+    0.5,
+  );
+});
+
+// God's word, four voicings of the shimmer (so verses don't all sound alike).
+[
+  [392, 587.33, 783.99, 1174.66], // G
+  [493.88, 739.99, 987.77, 1479.98], // Bm
+  [369.99, 587.33, 880, 1174.66], // D/F#
+  [329.63, 493.88, 659.26, 987.77], // Em
+].forEach((chord, i) => {
+  const lp = lowpass(0.04);
+  write(
+    `shimmer${i + 1}`,
+    make(3.2, (t) => {
+      const e = Math.min(1, (t / 0.9) ** 2) * Math.exp(-Math.max(0, t - 0.9) / 0.9);
+      let s = 0;
+      chord.forEach((f, j) => (s += Math.sin(TAU * f * t + Math.sin(TAU * (4 + j) * t) * 0.3) / (1 + j * 0.5)));
+      return e * (s + 0.35 * lp(noise()));
+    }),
+    0.45,
+  );
+});
+
+// Dawn: a slow, warm swell (a gentler cousin of "hope").
+write(
+  "dawn",
+  make(4.0, (t) => {
+    const e = Math.sin(Math.PI * Math.min(1, t / 4.0)) ** 2;
+    let s = 0;
+    [146.83, 220, 277.18, 329.63, 440].forEach((f, i) => (s += Math.sin(TAU * f * t + i) + 0.3 * Math.sin(TAU * f * 1.005 * t)));
+    return e * s;
+  }),
+  0.45,
+);
+
+// Thorns: dry crackles, like twigs snapping.
+write(
+  "thorns",
+  make(1.4, (t, i) => {
+    const pop = noise() > 0.995 ? 1 : 0;
+    return (pop ? noise() : 0) + 0.15 * noise() * Math.exp(-((t * 10) % 1) * 20) * Math.exp(-t / 0.6);
+  }),
+  0.5,
+);
+
+// A soft, deep thud (something falls, a door closes).
+write(
+  "thud",
+  make(1.0, (t) => Math.exp(-t / 0.18) * (Math.sin(TAU * (60 - 20 * Math.min(1, t / 0.3)) * t) + 0.2 * noise() * Math.exp(-t / 0.03))),
+  0.85,
+);
+
+// Stars: a soft cascade of tiny high bells.
+write(
+  "stars",
+  make(3.0, (t) => {
+    let s = 0;
+    [1760, 2093, 2349.32, 2637.02, 3135.96, 2349.32, 2793.83].forEach((f, i) => {
+      const u = t - i * 0.21;
+      if (u > 0) s += Math.exp(-u / 0.5) * Math.sin(TAU * f * u) * Math.min(1, u / 0.003);
+    });
+    return s;
+  }),
+  0.35,
+);
+
+// A soft low gong for the end of a film (warm, not a buzz).
+write(
+  "gong",
+  make(5.0, (t) => {
+    let s = 0;
+    [[73.42, 1], [146.83, 0.6], [220.5, 0.35], [311, 0.2], [415, 0.12]].forEach(([f, a]) => (s += a * Math.sin(TAU * f * t)));
+    return Math.min(1, t / 0.02) * Math.exp(-t / 1.6) * s;
+  }),
+  0.6,
+);

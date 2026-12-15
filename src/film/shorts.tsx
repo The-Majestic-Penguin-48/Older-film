@@ -9,6 +9,7 @@ export type ShortsSlots = {
   caption: HTMLElement | null;
   hud: HTMLElement | null;
   note: HTMLElement | null;
+  narr?: HTMLElement | null; // the narrator (Pip), below the picture
   mute: boolean; // hide the scene's own text (when the Short shows its own)
 };
 
@@ -18,7 +19,7 @@ export const useShorts = () => useContext(ShortsContext);
 
 // Renders `short` into a Shorts band when inside a Short, `normal` otherwise.
 export const InShorts: React.FC<{
-  slot: "caption" | "hud" | "note";
+  slot: "caption" | "hud" | "note" | "narr";
   normal: React.ReactNode;
   short: React.ReactNode;
 }> = ({ slot, normal, short }) => {

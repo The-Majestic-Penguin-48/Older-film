@@ -7,10 +7,11 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
+import { Sfx } from "../film/audio";
 import { Character, Pose } from "../film/Character";
 import { InShorts } from "../film/shorts";
 import { fontFamily } from "../film/theme";
-import { C, clamp, fizzOff, flickerOn, Glow, neon, Tube } from "../older/neon";
+import { C, clamp, fizzOff, flickerOn, Glow, neon, Spark, Tube } from "../older/neon";
 
 // ----------------------------------------------------------------------------
 // Neon Ministries: shared pieces for the Bible films.
@@ -544,3 +545,153 @@ export const Vignette: React.FC<{ id: string; o?: number }> = ({ id, o = 1 }) =>
     <rect x={0} y={0} width={1920} height={1080} fill={`url(#${id})`} />
   </g>
 );
+
+// ----------------------------------------------------------------------------
+// Pip, the storyteller. Pip is never in the scene: Pip pops up small in the
+// bottom-left corner only while speaking, with the line beside them, like a
+// narrator's subtitle. In a Short, Pip and the line sit below the picture.
+// Use inside a <Sequence> as long as the line should stay on screen.
+// ----------------------------------------------------------------------------
+export const SAY_RATE = 6; // frames per word
+const PipFace: React.FC<{ size: number; frame: number; words: number; seed: string; o: number }> = ({
+  size,
+  frame,
+  words,
+  seed,
+  o,
+}) => {
+  // A soft pulse on each new word while Pip is "speaking".
+  const talking = frame < 8 + words * SAY_RATE;
+  const wordT = ((frame - 8) % SAY_RATE) / SAY_RATE;
+  const pulse = talking && frame >= 8 ? Math.exp(-wordT * 4) : 0;
+  const blink = blinkAt(frame, seed);
+  return (
+    <svg width={size} height={size} viewBox="0 0 140 140" style={{ overflow: "visible", opacity: o }}>
+      <defs>
+        <filter id={`pg-${seed}`} x="-80%" y="-80%" width="260%" height="260%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation={3} result="b1" />
+          <feGaussianBlur in="SourceGraphic" stdDeviation={8} result="b2" />
+          <feComponentTransfer in="b2" result="b2b">
+            <feFuncA type="linear" slope={1.2 + 0.6 * pulse} />
+          </feComponentTransfer>
+          <feMerge>
+            <feMergeNode in="b2b" />
+            <feMergeNode in="b1" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+      <g filter={`url(#pg-${seed})`}>
+        <Spark
+          id={`say-${seed}`}
+          x={70}
+          y={70 + Math.sin(frame / 14) * 2}
+          r={40}
+          brow={-0.25}
+          mouth={talking ? 0.5 + 0.5 * pulse : 0.9}
+          squash={-0.06 * pulse}
+          blink={blink}
+          lookX={0.5}
+          lookY={-0.1}
+          halo={0}
+        />
+      </g>
+    </svg>
+  );
+};
+
+export const PipSays: React.FC<{ text: string; seed?: string }> = ({ text, seed = "pip" }) => {
+  const frame = useCurrentFrame();
+  const { durationInFrames } = useVideoConfig();
+  const words = text.split(" ");
+  const pop = interpolate(frame, [0, 10], [0, 1], { ...clamp, easing: Easing.out(Easing.back(2)) });
+  const out = interpolate(frame, [durationInFrames - 14, durationInFrames], [1, 0], clamp);
+  const o = Math.min(1, frame / 8) * out;
+  const line = (fs: number) => (
+    <span>
+      {words.map((w, i) => {
+        const wo = interpolate(frame, [8 + i * SAY_RATE, 8 + i * SAY_RATE + 6], [0, 1], clamp);
+        return (
+          <span key={i} style={{ opacity: wo }}>
+            {w}
+            {i < words.length - 1 ? " " : ""}
+          </span>
+        );
+      })}
+      <span style={{ fontSize: fs }} />
+    </span>
+  );
+  const pill = (fs: number): React.CSSProperties => ({
+    fontFamily,
+    fontSize: fs,
+    lineHeight: 1.2,
+    color: "#ffffff",
+    background: "rgba(5,4,9,0.78)",
+    border: `2px solid ${G.mint}88`,
+    borderRadius: fs * 0.7,
+    padding: `${fs * 0.28}px ${fs * 0.6}px`,
+    boxShadow: `0 0 18px ${G.mint}33`,
+    textShadow: `0 0 10px ${G.mint}66`,
+    opacity: o,
+  });
+  return (
+    <InShorts
+      slot="narr"
+      normal={
+        <div
+          style={{
+            position: "absolute",
+            left: 28,
+            bottom: 82,
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+            transform: `scale(${0.6 + 0.4 * pop})`,
+            transformOrigin: "60px 50%",
+          }}
+        >
+          <PipFace size={116} frame={frame} words={words.length} seed={seed} o={o} />
+          <div style={pill(38)}>{line(38)}</div>
+        </div>
+      }
+      short={
+        <div
+          style={{
+            gridArea: "1 / 1",
+            display: "flex",
+            alignItems: "center",
+            gap: 8,
+            maxWidth: 960,
+          }}
+        >
+          <PipFace size={120} frame={frame} words={words.length} seed={seed} o={o} />
+          <div style={pill(40)}>{line(40)}</div>
+        </div>
+      }
+    />
+  );
+};
+
+// ----------------------------------------------------------------------------
+// Title card sounds: each letter rings the next glass bell up the scale (one
+// rising melody, not a row of identical buzzes), then a soft fade as the neon
+// switches off. `at` is the frame the title card starts.
+// ----------------------------------------------------------------------------
+export const TitleSounds: React.FC<{ word: string; at: number }> = ({ word, at }) => {
+  const letters = titleLetters(word).filter((f) => f >= 0);
+  const n = letters.length;
+  return (
+    <>
+      {letters.map((f, i) => (
+        <Sfx
+          key={i}
+          src={`bell${1 + Math.round((i / Math.max(1, n - 1)) * 7)}`}
+          at={at + f}
+          vol={0.26}
+        />
+      ))}
+      <Sfx src="gong" at={at + letters[n - 1] + 20} vol={0.35} />
+      <Sfx src="dim4" at={at + TITLE_OFF} vol={0.35} />
+    </>
+  );
+};
