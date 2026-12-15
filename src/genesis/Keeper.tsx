@@ -1152,7 +1152,7 @@ export const Keeper: React.FC = () => (
         <Sfx key={`h${i}`} src="heart" at={T.door + f} vol={0.4 + i * 0.1} />
       ))}
       <Sfx src="hiss" at={T.door + DOOR.emerge + 4} vol={0.35} />
-      <Sfx src="riser" at={T.door + DOOR.rise[0] - 30} vol={0.25} />
+      <Sfx src="tension" at={T.door + DOOR.rise[0] - 40} vol={0.3} />
 
       {/* 4 The field: one fizz, then nothing at all */}
       <Sfx src="blip" at={T.field + FIELD.flick} vol={0.3} />

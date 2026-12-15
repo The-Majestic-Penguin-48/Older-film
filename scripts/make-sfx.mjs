@@ -718,18 +718,22 @@ write(
   );
 }
 
-// Growing: a soft rising tone with air, for plants.
+// Growing: soft, quick harp-like ticks over a breath of air (no pitch glide).
 {
-  const lp = lowpass(0.08);
-  let ph = 0;
+  const lp = lowpass(0.05);
+  const notes = [587.33, 739.99, 880, 1174.66, 987.77, 1318.51];
   write(
     "grow",
     make(1.8, (t) => {
-      ph += (TAU * (330 + 500 * (t / 1.8) ** 1.5)) / RATE;
-      const e = Math.sin(Math.PI * Math.min(1, t / 1.8));
-      return e * (0.6 * Math.sin(ph) + 0.25 * Math.sin(2 * ph) + 0.8 * lp(noise()));
+      let s = 0;
+      notes.forEach((f, i) => {
+        const u = t - 0.08 - i * 0.16;
+        if (u > 0) s += Math.exp(-u / 0.25) * Math.sin(TAU * f * u) * Math.min(1, u / 0.004);
+      });
+      const air = 0.5 * lp(noise()) * Math.sin(Math.PI * Math.min(1, t / 1.8));
+      return 0.6 * s + air;
     }),
-    0.45,
+    0.4,
   );
 }
 
@@ -787,10 +791,10 @@ write(
   write(
     `shimmer${i + 1}`,
     make(3.2, (t) => {
-      const e = Math.min(1, (t / 0.9) ** 2) * Math.exp(-Math.max(0, t - 0.9) / 0.9);
+      const e = Math.min(1, (t / 0.6) ** 2) * Math.exp(-Math.max(0, t - 0.6) / 0.8);
       let s = 0;
-      chord.forEach((f, j) => (s += Math.sin(TAU * f * t + Math.sin(TAU * (4 + j) * t) * 0.3) / (1 + j * 0.5)));
-      return e * (s + 0.35 * lp(noise()));
+      chord.forEach((f, j) => (s += (Math.sin(TAU * f * t) + 0.25 * Math.sin(TAU * f * 2 * t)) / (1 + j * 0.5)));
+      return e * (s + 0.15 * lp(noise()));
     }),
     0.45,
   );
@@ -849,3 +853,20 @@ write(
   }),
   0.6,
 );
+
+// Tension: a low held chord and soft air that swell together (no pitch glide,
+// so it never sounds like a sci-fi sweep).
+{
+  const lp = lowpass(0.03);
+  write(
+    "tension",
+    make(3.0, (t) => {
+      const k = Math.min(1, t / 2.6);
+      const e = k * k * Math.min(1, (3.0 - t) / 0.12);
+      let s = 0;
+      [110, 116.54, 164.81, 220].forEach((f) => (s += Math.sin(TAU * f * t)));
+      return e * (0.5 * s + 3 * lp(noise()));
+    }),
+    0.6,
+  );
+}

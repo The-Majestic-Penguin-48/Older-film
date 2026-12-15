@@ -1597,7 +1597,7 @@ export const WhereAreYou: React.FC = () => (
       {/* 3 Serpent */}
       <Sfx src="hiss" at={T.serpent + SERP.emerge[0] + 30} vol={0.5} />
       <Sfx src="hiss" at={T.serpent + SERP.v1 + 6} vol={0.35} />
-      <Sfx src="riser" at={T.serpent + SERP.glow[1] - 90} vol={0.25} />
+      <Sfx src="tension" at={T.serpent + SERP.glow[1] - 100} vol={0.3} />
       {/* 4 Bite: then silence, then the first lights ever to die (a falling line) */}
       <Sfx src="bite" at={T.bite + BITE.eat} vol={0.9} />
       <Sfx src="bite" at={T.bite + BITE.adamEat} vol={0.7} />

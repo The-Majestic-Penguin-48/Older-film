@@ -10,7 +10,7 @@ import { KEEP_SCENES as K, KEEP_T as KT } from "./Keeper";
 // and ends on a card pointing to the full story on the channel.
 // ----------------------------------------------------------------------------
 
-// LET THERE BE.: light, three days before the sun.
+// LET THERE BE.: everything began with "Let there be light."
 const LTB_SHOTS: Shot[] = [
   {
     name: "Hook",
@@ -92,8 +92,8 @@ export const LetThereBeShort: React.FC = () => (
     shots={LTB_SHOTS}
     audio="let-there-be"
     hook={{
-      small: "In the Bible, light came",
-      big: "3 days before the sun.",
+      small: "Everything you have ever seen",
+      big: "began with four words.",
       c: G.gold,
     }}
     title="LET THERE BE."

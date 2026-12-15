@@ -32,7 +32,7 @@ import {
 } from "./kit";
 
 // ============================================================================
-// The light God spoke on Day 1 came three days before the sun. Pip narrates.
+// God speaks, and creation answers. Pip narrates.
 // Pip is the light God spoke on Day 1, three days before the sun.
 // ============================================================================
 
@@ -165,37 +165,6 @@ const StarsField: React.FC<{ n: number; seed: string; o?: number; start?: number
   );
 };
 
-// The light of Day 1: pure light, no face. (Pip tells the story; Pip is not in it.)
-const LightOrb: React.FC<{ x: number; y: number; r: number; o?: number }> = ({ x, y, r, o = 1 }) => {
-  const frame = useCurrentFrame();
-  if (r <= 0.5) return null;
-  return (
-    <g opacity={o}>
-      <defs>
-        <radialGradient id="orbCore">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity={1} />
-          <stop offset="55%" stopColor="#fff4d6" stopOpacity={0.95} />
-          <stop offset="100%" stopColor={G.glory} stopOpacity={0.6} />
-        </radialGradient>
-      </defs>
-      <Tube c={G.glory} w={Math.max(2, r * 0.08)}>
-        {new Array(12).fill(0).map((_, i) => {
-          const a = (i / 12) * Math.PI * 2 + frame / 260;
-          const l = r * (0.45 + 0.25 * Math.sin(frame / 11 + i * 1.9));
-          const r0 = r * 1.3;
-          return (
-            <path
-              key={i}
-              d={`M ${(x + Math.cos(a) * r0).toFixed(1)} ${(y + Math.sin(a) * r0).toFixed(1)} L ${(x + Math.cos(a) * (r0 + l)).toFixed(1)} ${(y + Math.sin(a) * (r0 + l)).toFixed(1)}`}
-            />
-          );
-        })}
-      </Tube>
-      <circle cx={x} cy={y} r={r} fill="url(#orbCore)" />
-    </g>
-  );
-};
-
 const Stage: React.FC<{ under?: React.ReactNode; children: React.ReactNode; over?: React.ReactNode; vig?: string }> = ({
   under,
   children,
@@ -293,10 +262,8 @@ const Light: React.FC = () => {
   const pres = interpolate(frame, [0, 110, LIGHT.flash, LIGHT.flash + 50, 300], [0, 0.4, 1, 0.55, 0.45], clamp);
   const flash = interpolate(frame, [LIGHT.flash - 2, LIGHT.flash + 2, LIGHT.flash + 55], [0, 1, 0], clamp);
   const waters = interpolate(frame, [0, 20, LIGHT.flash, LIGHT.flash + 30], [1, 0.6, 0.6, 0], clamp);
-  const r = interpolate(frame, [LIGHT.born, LIGHT.born + 26], [0, 62], { ...clamp, easing: (t) => 1 - (1 - t) ** 3 });
-  const pulse = frame > LIGHT.born && frame < LIGHT.born + 40 ? 0.25 * Math.sin((frame - LIGHT.born) / 3) * Math.exp(-(frame - LIGHT.born) / 14) : 0;
+  const wash = interpolate(frame, [LIGHT.flash - 2, LIGHT.flash + 24, LIGHT.split, LIGHT.split + 40], [0, 1, 1, 0.55], clamp);
   const split = interpolate(frame, [LIGHT.split, LIGHT.split + 40], [0, 1], ease);
-  const bob = Math.sin(frame / 18) * 8;
   return (
     <Stage
       vig="vLight"
@@ -316,6 +283,17 @@ const Light: React.FC = () => {
             </g>
           ) : null}
           <Presence id="pLight" o={pres} />
+          {/* Light with no lamp and no sun: it simply fills everything. */}
+          <g opacity={wash}>
+            <defs>
+              <radialGradient id="lightWash" cx="50%" cy="55%" r="75%">
+                <stop offset="0%" stopColor="#fff6dc" stopOpacity={0.5} />
+                <stop offset="45%" stopColor={G.glory} stopOpacity={0.22} />
+                <stop offset="100%" stopColor={G.glory} stopOpacity={0.06} />
+              </radialGradient>
+            </defs>
+            <rect x={0} y={0} width={1920} height={1080} fill="url(#lightWash)" />
+          </g>
         </>
       }
       over={
@@ -334,7 +312,7 @@ const Light: React.FC = () => {
       }
     >
       <DeepWaters o={waters} />
-      <LightOrb x={960} y={600 + (frame > LIGHT.open ? bob : 0)} r={r * 0.55 * (1 + pulse)} />
+      
     </Stage>
   );
 };
@@ -456,7 +434,7 @@ const Day3: React.FC = () => {
 };
 
 // ----------------------------------------------------------------------------
-// 5 Day 4: sun, moon and stars. The light of Day 1 was here first.
+// 5 Day 4: sun, moon and stars.
 // ----------------------------------------------------------------------------
 const V4 = 20;
 // Words: And God made two great lights; the greater light ... (rate 5)
@@ -497,7 +475,7 @@ const Day4: React.FC = () => {
             text="And God made two great lights; the greater light to rule the day, and the lesser light to rule the night: he made the stars also."
             r="GENESIS 1:16"
           />
-          <N from={DAY4.n} dur={200} text="Light came first: three days before the sun." />
+          <N from={DAY4.n} dur={200} text="He hung every light in the sky." />
         </>
       }
     >
@@ -532,18 +510,6 @@ const Day4: React.FC = () => {
         </Tube>
       </g>
       
-      <LightOrb x={820} y={540 + Math.sin(frame / 18) * 6} r={24} />
-      <Tag
-        x={820}
-        y={575}
-        dx={90}
-        dy={110}
-        text="DAY 1 LIGHT"
-        size={30}
-        sub="three days older"
-        c={G.mint}
-        o={interpolate(frame, [DAY4.n + 20, DAY4.n + 34, 470, 480], [0, 1, 1, 0], clamp)}
-      />
     </Stage>
   );
 };
@@ -976,7 +942,7 @@ const Rest: React.FC = () => {
 };
 
 const Title: React.FC = () => (
-  <NeonTitle word="LET THERE BE." line1="Before the sun, there was light." line2="Genesis 1–2" />
+  <NeonTitle word="LET THERE BE." line1="He spoke, and it was." line2="Genesis 1–2" />
 );
 
 // ----------------------------------------------------------------------------
@@ -1018,7 +984,8 @@ export const LetThereBe: React.FC = () => (
       <Bed src="deep" from={0} to={T.light + LIGHT.flash + 10} vol={0.3} fadeIn={40} fadeOut={8} />
       <Bed src="holy" from={T.light + 40} to={T.day2 + 30} vol={0.4} fadeIn={60} fadeOut={40} />
       <Bed src="neonhum" from={T.light + LIGHT.flash} to={T.title} vol={0.1} fadeIn={30} fadeOut={30} />
-      <Bed src="sea" from={T.day2 + DAY2.split[0]} to={T.day6} vol={0.32} fadeIn={40} fadeOut={20} />
+      <Bed src="sea" from={T.day2 + DAY2.split[0]} to={T.day4 + 20} vol={0.12} fadeIn={60} fadeOut={40} />
+      <Bed src="sea" from={T.day5} to={T.day6 + 10} vol={0.12} fadeIn={40} fadeOut={30} />
       <Bed src="wind" from={T.day6} to={T.adam + 60} vol={0.25} />
       <Bed src="holy" from={T.adam + 20} to={T.eden + 40} vol={0.42} fadeIn={80} fadeOut={40} />
       <Bed src="garden" from={T.eden} to={T.rest + 200} vol={0.34} fadeIn={30} fadeOut={60} />
@@ -1026,8 +993,6 @@ export const LetThereBe: React.FC = () => (
 
       {/* God's word: a shimmer at the start of a new movement, never on every verse */}
       <Sfx src="shimmer1" at={verseAt("deep", DEEP.v1)} vol={0.3} />
-      <Sfx src="shimmer3" at={verseAt("light", LIGHT.v1)} vol={0.3} />
-      <Sfx src="shimmer4" at={verseAt("day4", DAY4.v)} vol={0.28} />
       <Sfx src="shimmer2" at={verseAt("adam", ADAM.v1)} vol={0.3} />
       <Sfx src="shimmer3" at={verseAt("eden", EDEN.v)} vol={0.3} />
 
@@ -1047,7 +1012,6 @@ export const LetThereBe: React.FC = () => (
       <Sfx src="light" at={T.light + LIGHT.flash - 4} vol={0.9} />
 
       {/* 3 Day 2: the waters part */}
-      <Sfx src="riser" at={T.day2 + DAY2.split[0] - 20} vol={0.22} />
       <Sfx src="splash" at={T.day2 + DAY2.split[0] + 6} vol={0.45} />
 
       {/* 4 Day 3: land rises, grass, then each tree plucks the next harp note */}
@@ -1082,7 +1046,7 @@ export const LetThereBe: React.FC = () => (
       <Sfx src="hope" at={T.adam + ADAM.open} vol={0.45} />
 
       {/* 9 Eve */}
-      <Sfx src="riser" at={T.eve + EVE.orb[0] - 10} vol={0.2} />
+      <Sfx src="bell2" at={T.eve + EVE.orb[0]} vol={0.22} />
       <Sfx src="breath" at={T.eve + EVE.alive - 50} vol={0.5} />
       <Sfx src="harp" at={T.eve + EVE.alive + 6} vol={0.35} />
 
