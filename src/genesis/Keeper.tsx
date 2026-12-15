@@ -1311,7 +1311,7 @@ export const Keeper: React.FC = () => (
         src="bed_dusk"
         from={T.field + FIELD.out + 10}
         to={T.mercy + 30}
-        vol={0.42}
+        vol={0.62}
         fadeIn={60}
         fadeOut={30}
         start={20}
