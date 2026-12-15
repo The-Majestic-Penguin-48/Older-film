@@ -9,6 +9,7 @@ import {
 } from "remotion";
 import { BAR } from "./theme";
 import { useLook } from "./looks";
+import { InShorts } from "./shorts";
 
 export const Letterbox: React.FC = () => (
   <AbsoluteFill style={{ pointerEvents: "none" }}>
@@ -84,32 +85,57 @@ export const NarratorLine: React.FC<{ text: string }> = ({ text }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
   const look = useLook();
+  const opacity = interpolate(
+    frame,
+    [0, 10, durationInFrames - 10, durationInFrames],
+    [0, 1, 1, 0],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+    },
+  );
+  const glow = look.textGlow
+    ? `0 0 3px #000, 0 0 8px #000, 0 0 14px ${look.text}`
+    : "0 0 3px #000, 0 0 8px #000";
   return (
-    <div
-      style={{
-        position: "absolute",
-        top: BAR + 34,
-        width: "100%",
-        textAlign: "center",
-        fontFamily: `"${look.font}"`,
-        fontSize: 40 * look.textScale,
-        color: look.text,
-        textShadow: look.textGlow
-          ? `0 0 3px #000, 0 0 8px #000, 0 0 14px ${look.text}`
-          : "0 0 3px #000, 0 0 8px #000",
-        opacity: interpolate(
-          frame,
-          [0, 10, durationInFrames - 10, durationInFrames],
-          [0, 1, 1, 0],
-          {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          },
-        ),
-      }}
-    >
-      {text}
-    </div>
+    <InShorts
+      slot="caption"
+      normal={
+        <div
+          style={{
+            position: "absolute",
+            top: BAR + 34,
+            width: "100%",
+            textAlign: "center",
+            fontFamily: `"${look.font}"`,
+            fontSize: 40 * look.textScale,
+            color: look.text,
+            textShadow: glow,
+            opacity,
+          }}
+        >
+          {text}
+        </div>
+      }
+      short={
+        <div
+          style={{
+            gridArea: "1 / 1",
+            textAlign: "center",
+            fontFamily: `"${look.font}"`,
+            fontWeight: 700,
+            fontSize: 58,
+            lineHeight: 1.12,
+            textWrap: "balance",
+            color: look.text,
+            textShadow: glow,
+            opacity,
+          }}
+        >
+          {text}
+        </div>
+      }
+    />
   );
 };
 
@@ -121,32 +147,54 @@ export const ShadowLine: React.FC<{ text: string; x: number; y: number }> = ({
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
   const look = useLook();
+  const style: React.CSSProperties = {
+    fontFamily: `"${look.font}"`,
+    fontWeight: 700,
+    color: look.accent,
+    textShadow: `0 0 3px #000, 0 0 8px #000, 0 0 18px ${look.accent}`,
+    opacity: interpolate(
+      frame,
+      [0, 8, durationInFrames - 8, durationInFrames],
+      [0, 1, 1, 0],
+      {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      },
+    ),
+    translate: `${Math.sin(frame / 3) * 2}px 0px`,
+  };
   return (
-    <div
-      style={{
-        position: "absolute",
-        left: x,
-        top: y,
-        fontFamily: `"${look.font}"`,
-        fontWeight: 700,
-        fontSize: 46 * look.textScale,
-        whiteSpace: "nowrap",
-        color: look.accent,
-        textShadow: `0 0 3px #000, 0 0 8px #000, 0 0 18px ${look.accent}`,
-        opacity: interpolate(
-          frame,
-          [0, 8, durationInFrames - 8, durationInFrames],
-          [0, 1, 1, 0],
-          {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          },
-        ),
-        translate: `${Math.sin(frame / 3) * 2}px 0px`,
-      }}
-    >
-      {text}
-    </div>
+    <InShorts
+      slot="caption"
+      normal={
+        <div
+          style={{
+            ...style,
+            position: "absolute",
+            left: x,
+            top: y,
+            fontSize: 46 * look.textScale,
+            whiteSpace: "nowrap",
+          }}
+        >
+          {text}
+        </div>
+      }
+      short={
+        <div
+          style={{
+            ...style,
+            gridArea: "1 / 1",
+            textAlign: "center",
+            fontSize: 58,
+            lineHeight: 1.12,
+            textWrap: "balance",
+          }}
+        >
+          {text}
+        </div>
+      }
+    />
   );
 };
 

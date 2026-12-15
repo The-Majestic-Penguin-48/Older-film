@@ -68,7 +68,7 @@ import {
 // ----------------------------------------------------------------------------
 // Timeline (30 fps). Hard cuts between scenes.
 // ----------------------------------------------------------------------------
-const T = {
+export const T = {
   hook: 0,
   rewind: HOOK_DUR,
   sun: HOOK_DUR + REWIND_DUR,

@@ -1,5 +1,6 @@
 import React from "react";
 import { interpolate, random, useCurrentFrame, useVideoConfig } from "remotion";
+import { InShorts } from "../film/shorts";
 import { BAR, fontFamily } from "../film/theme";
 
 // ----------------------------------------------------------------------------
@@ -453,86 +454,130 @@ export const Hud: React.FC<{
   rows: { label: string; value: string; c?: string }[];
   o?: number;
   pop?: number;
-}> = ({ rows, o = 1, pop = 0 }) => (
-  <div
-    style={{
-      position: "absolute",
-      top: BAR + 26,
-      left: 46,
-      opacity: o,
-      display: "flex",
-      flexDirection: "column",
-      gap: 10,
-      scale: `${1 + pop * 0.12}`,
-      transformOrigin: "0% 0%",
-    }}
-  >
-    {rows.map((r) => (
+}> = ({ rows, o = 1, pop = 0 }) => {
+  const boxes = rows.map((r) => (
+    <div
+      key={r.label}
+      style={{
+        fontFamily,
+        color: "#fff",
+        border: `2px solid ${r.c ?? C.cyan}`,
+        borderRadius: 12,
+        padding: "6px 16px 8px",
+        boxShadow: `0 0 14px ${r.c ?? C.cyan}, inset 0 0 10px ${r.c ?? C.cyan}55`,
+        background: "rgba(0,0,0,0.82)",
+        minWidth: 250,
+      }}
+    >
       <div
-        key={r.label}
         style={{
-          fontFamily,
-          color: "#fff",
-          border: `2px solid ${r.c ?? C.cyan}`,
-          borderRadius: 12,
-          padding: "6px 16px 8px",
-          boxShadow: `0 0 14px ${r.c ?? C.cyan}, inset 0 0 10px ${r.c ?? C.cyan}55`,
-          background: "rgba(0,0,0,0.82)",
-          minWidth: 250,
+          fontSize: 19,
+          letterSpacing: 3,
+          fontWeight: 700,
+          color: r.c ?? C.cyan,
+          textShadow: `0 0 8px ${r.c ?? C.cyan}`,
         }}
       >
-        <div
-          style={{
-            fontSize: 19,
-            letterSpacing: 3,
-            fontWeight: 700,
-            color: r.c ?? C.cyan,
-            textShadow: `0 0 8px ${r.c ?? C.cyan}`,
-          }}
-        >
-          {r.label}
-        </div>
-        <div
-          style={{
-            fontSize: 40,
-            fontWeight: 700,
-            lineHeight: 1.05,
-            textShadow: "0 0 10px #fff8, 0 0 22px #fff4",
-          }}
-        >
-          {r.value}
-        </div>
+        {r.label}
       </div>
-    ))}
-  </div>
-);
+      <div
+        style={{
+          fontSize: 40,
+          fontWeight: 700,
+          lineHeight: 1.05,
+          textShadow: "0 0 10px #fff8, 0 0 22px #fff4",
+        }}
+      >
+        {r.value}
+      </div>
+    </div>
+  ));
+  return (
+    <InShorts
+      slot="hud"
+      normal={
+        <div
+          style={{
+            position: "absolute",
+            top: BAR + 26,
+            left: 46,
+            opacity: o,
+            display: "flex",
+            flexDirection: "column",
+            gap: 10,
+            scale: `${1 + pop * 0.12}`,
+            transformOrigin: "0% 0%",
+          }}
+        >
+          {boxes}
+        </div>
+      }
+      short={
+        <div
+          style={{
+            gridArea: "1 / 1",
+            opacity: o,
+            display: "flex",
+            justifyContent: "center",
+            gap: 16,
+            scale: `${1 + pop * 0.12}`,
+            transformOrigin: "50% 50%",
+          }}
+        >
+          {boxes}
+        </div>
+      }
+    />
+  );
+};
 
 // Fades in/out over its Sequence.
 export const Footnote: React.FC<{ text: string }> = ({ text }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
+  const style: React.CSSProperties = {
+    textAlign: "center",
+    fontFamily,
+    color: "rgba(240,240,255,0.92)",
+    letterSpacing: 0.5,
+    textShadow: "0 0 4px #000, 0 0 10px #000, 0 0 18px #000",
+    opacity: interpolate(
+      frame,
+      [0, 12, durationInFrames - 12, durationInFrames],
+      [0, 1, 1, 0],
+      clamp,
+    ),
+  };
   return (
-    <div
-      style={{
-        position: "absolute",
-        bottom: BAR + 26,
-        width: "100%",
-        textAlign: "center",
-        fontFamily,
-        fontSize: 26,
-        color: "rgba(240,240,255,0.92)",
-        letterSpacing: 0.5,
-        textShadow: "0 0 4px #000, 0 0 10px #000, 0 0 18px #000",
-        opacity: interpolate(
-          frame,
-          [0, 12, durationInFrames - 12, durationInFrames],
-          [0, 1, 1, 0],
-          clamp,
-        ),
-      }}
-    >
-      {text}
-    </div>
+    <InShorts
+      slot="note"
+      normal={
+        <div
+          style={{
+            ...style,
+            position: "absolute",
+            bottom: BAR + 26,
+            width: "100%",
+            fontSize: 26,
+          }}
+        >
+          {text}
+        </div>
+      }
+      short={
+        <div
+          style={{
+            ...style,
+            gridArea: "1 / 1",
+            fontSize: 34,
+            textWrap: "balance",
+            lineHeight: 1.2,
+          }}
+        >
+          {text}
+        </div>
+      }
+    />
   );
 };
 
