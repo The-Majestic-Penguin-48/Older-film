@@ -1012,8 +1012,8 @@ export const LetThereBe: React.FC = () => (
       <Bed src="bed_hum" from={T.light + LIGHT.flash} to={T.title} vol={0.06} fadeIn={30} fadeOut={30} />
       <Bed src="bed_sea" from={T.day2 + DAY2.split[0]} to={T.day3 + 60} vol={0.18} fadeIn={60} fadeOut={40} />
       <Bed src="bed_wind" from={T.day3} to={T.day4 + 30} vol={0.2} fadeIn={60} fadeOut={40} start={25} />
-      <Bed src="bed_sea" from={T.day5} to={T.day6 + 10} vol={0.15} fadeIn={40} fadeOut={30} start={30} />
-      <Bed src="bed_wind" from={T.day6} to={T.adam + 60} vol={0.28} />
+      <Bed src="bed_sea" from={T.day5} to={T.day6 + 10} vol={0.2} fadeIn={40} fadeOut={30} start={30} />
+      <Bed src="bed_wind" from={T.day6} to={T.adam + 60} vol={0.34} />
       <Bed src="bed_holy" from={T.adam + 20} to={T.eden + 40} vol={0.6} fadeIn={80} fadeOut={40} start={20} />
       <Bed src="bed_garden" from={T.eden} to={T.rest + 200} vol={0.42} fadeIn={30} fadeOut={60} />
       <Bed src="bed_holy" from={T.rest} to={T.title + TITLE_DUR - 4} vol={0.45} fadeIn={60} fadeOut={90} start={40} />
