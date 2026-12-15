@@ -1,5 +1,6 @@
 import { Composition, Folder, Still } from "remotion";
 import { Banner, ProfilePic } from "./brand/Brand";
+import { OlderThumbnail } from "./older/Thumbnail";
 import { TestFilm } from "./TestFilm";
 import { Older, OLDER_DURATION } from "./older/Older";
 
@@ -17,6 +18,12 @@ export const RemotionRoot: React.FC = () => {
         />
       </Folder>
       <Folder name="Brand">
+        <Still
+          id="Older-Thumbnail"
+          component={OlderThumbnail}
+          width={1280}
+          height={720}
+        />
         <Still
           id="ProfilePic"
           component={ProfilePic}

@@ -8,7 +8,7 @@ export const CHANNEL_NAME = "Neon Footnotes";
 export const TAGLINE = "tiny true stories, told in light";
 
 // A glow filter whose region covers any canvas size.
-const BrandGlow: React.FC<{
+export const BrandGlow: React.FC<{
   w: number;
   h: number;
   near?: number;
@@ -35,7 +35,7 @@ const BrandGlow: React.FC<{
   </filter>
 );
 
-const StarField: React.FC<{
+export const StarField: React.FC<{
   w: number;
   h: number;
   n: number;
@@ -64,7 +64,7 @@ const StarField: React.FC<{
 );
 
 // The footnote mark: a six-armed neon asterisk.
-const Asterisk: React.FC<{
+export const Asterisk: React.FC<{
   x: number;
   y: number;
   r: number;
