@@ -1652,7 +1652,7 @@ export const WhereAreYou: React.FC = () => (
         src="drone"
         from={T.serpent + 20}
         to={T.bite + BITE.eat}
-        vol={0.3}
+        vol={0.14}
         fadeIn={80}
         fadeOut={4}
       />
@@ -1684,7 +1684,7 @@ export const WhereAreYou: React.FC = () => (
         src="drone"
         from={T.cost}
         to={T.promise + PROM.fall[1]}
-        vol={0.32}
+        vol={0.14}
         fadeIn={30}
         fadeOut={30}
       />

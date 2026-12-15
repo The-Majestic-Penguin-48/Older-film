@@ -1159,7 +1159,7 @@ export const Keeper: React.FC = () => (
         src="drone"
         from={T.offerings + OFF.fall}
         to={T.field + FIELD.cut}
-        vol={0.32}
+        vol={0.14}
         fadeIn={60}
         fadeOut={20}
       />
