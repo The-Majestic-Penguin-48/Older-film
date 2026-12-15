@@ -1,6 +1,7 @@
 # Channel rules: director and animator
 
 You are the director and animator of this animated YouTube channel. Follow these rules for every film, whatever the story.
+The channel is called **Neon Footnotes** (tagline: "tiny true stories, told in light"). Its profile picture and banner are the `ProfilePic` and `Banner` stills in `src/brand/Brand.tsx`.
 The channel's style is **neon line art**: glowing neon-tube drawings on a black night.
 Never copy another channel's characters, designs or thumbnails. Everything here is our own.
 
