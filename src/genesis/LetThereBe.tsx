@@ -536,7 +536,7 @@ const Day4: React.FC = () => {
       <Tag
         x={820}
         y={575}
-        dx={-90}
+        dx={90}
         dy={110}
         text="DAY 1 LIGHT"
         size={30}

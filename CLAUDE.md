@@ -7,7 +7,8 @@ Never copy another channel's characters, designs or thumbnails. Everything here 
 
 ## BIBLE FILMS
 - Tell the story faithfully: nothing that contradicts Scripture. Be original in how it is shown, never in what happened.
-- Pip is the first light (Genesis 1:3), a quiet witness to every story. Pip never changes the story.
+- Pip is the channel's storyteller, never a character in the scene. Pip pops up small in the bottom-left corner only while speaking a narration line (`PipSays` in `src/genesis/kit.tsx`), and is never drawn inside the story, so Pip never covers or confuses it.
+- Give each film a clear thread: roughly one short Pip line per scene, placed where no verse is on screen, saying what is happening and why it matters.
 - God is never drawn. He is warm gold light from above (`Presence` in `src/genesis/kit.tsx`).
 - God's words are KJV text in gold (`Scripture`), with the reference beside them. Other speakers' words use their own colour (the serpent in violet).
 - Narration is 8 words maximum. Violence is never shown: cut away, and let light and sound carry it.
@@ -78,10 +79,11 @@ Never copy another channel's characters, designs or thumbnails. Everything here 
 - To add a new sound, add a new generator to that script. Don't download one.
 - Neon gets its own sounds: a low electric hum under every scene, a buzz-click when tubes switch on, and a fizz when they die.
 - Keep a quiet ambient bed under every scene, and sync hits exactly to the action.
+- Never lean on one sound. No one-shot should play more than about twice in a film (beds excepted). When things appear in a row, use a pitched family (`bell1`–`bell8`, `pluck1`–`pluck6`, `dim1`–`dim4`) so the row plays a melody instead of a repeat. Give each kind of event its own sound (wings, splash, footsteps, rustle...). Don't put a sound on every verse.
 
 ## TITLE CARD
 - The last 12 seconds of every film.
-- The film's one word lights up letter by letter as neon tubes in white, each letter with a buzz-click and a small flicker. A wavy violet neon underline follows.
+- The film's one word lights up letter by letter as neon tubes in white, each letter with a small flicker and the next note of a rising bell line (`TitleSounds`). A wavy violet neon underline follows.
 - Then one white line, then one short violet line, then the neon switches off and fades to black.
 
 ## WORKFLOW
