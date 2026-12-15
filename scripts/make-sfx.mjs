@@ -1,0 +1,360 @@
+// Generates every sound effect in code (sine waves + noise), so they're safe for YouTube.
+// Run: npm run sfx   -> writes public/sfx/*.wav
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const RATE = 44100;
+const outDir = join(dirname(fileURLToPath(import.meta.url)), "..", "public", "sfx");
+mkdirSync(outDir, { recursive: true });
+
+// Deterministic noise so files are identical on every run.
+let seed = 12345;
+const noise = () => {
+  seed = (seed * 1664525 + 1013904223) >>> 0;
+  return (seed / 4294967296) * 2 - 1;
+};
+
+const make = (seconds, fn) => {
+  const n = Math.floor(seconds * RATE);
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) out[i] = fn(i / RATE, i);
+  return out;
+};
+
+const write = (name, samples, gain = 0.9) => {
+  let peak = 0;
+  for (const s of samples) peak = Math.max(peak, Math.abs(s));
+  const k = peak > 0 ? gain / peak : 0;
+  const buf = Buffer.alloc(44 + samples.length * 2);
+  buf.write("RIFF", 0);
+  buf.writeUInt32LE(36 + samples.length * 2, 4);
+  buf.write("WAVEfmt ", 8);
+  buf.writeUInt32LE(16, 16);
+  buf.writeUInt16LE(1, 20);
+  buf.writeUInt16LE(1, 22);
+  buf.writeUInt32LE(RATE, 24);
+  buf.writeUInt32LE(RATE * 2, 28);
+  buf.writeUInt16LE(2, 32);
+  buf.writeUInt16LE(16, 34);
+  buf.write("data", 36);
+  buf.writeUInt32LE(samples.length * 2, 40);
+  samples.forEach((s, i) => {
+    const v = Math.max(-1, Math.min(1, s * k));
+    buf.writeInt16LE(Math.round(v * 32767), 44 + i * 2);
+  });
+  writeFileSync(join(outDir, `${name}.wav`), buf);
+  console.log(`sfx/${name}.wav`);
+};
+
+const TAU = Math.PI * 2;
+const env = (t, attack, decay) => (t < attack ? t / attack : Math.exp(-(t - attack) / decay));
+
+// Low ambient room hum (10s, loopable feel).
+write(
+  "hum",
+  make(10, (t) => {
+    const fade = Math.min(1, t / 1.5, (10 - t) / 1.0);
+    return fade * (0.5 * Math.sin(TAU * 55 * t) + 0.3 * Math.sin(TAU * 82.4 * t) + 0.15 * Math.sin(TAU * 110 * t + Math.sin(TAU * 0.3 * t))) * (0.85 + 0.15 * Math.sin(TAU * 0.25 * t));
+  }),
+  0.35,
+);
+
+// Phone buzz-beep.
+write("beep", make(0.16, (t) => env(t, 0.005, 0.06) * (Math.sin(TAU * 1046 * t) + 0.3 * Math.sin(TAU * 2092 * t))), 0.6);
+
+// Lamp switch click.
+write("click", make(0.08, (t) => env(t, 0.0005, 0.008) * noise() + env(t, 0.001, 0.02) * Math.sin(TAU * 1800 * t) * 0.5), 0.8);
+
+// Whoosh: noise through a sweeping one-pole low-pass filter.
+{
+  let y = 0;
+  write(
+    "whoosh",
+    make(1.0, (t) => {
+      const shape = Math.sin(Math.PI * Math.min(1, t / 1.0)) ** 2;
+      const cutoff = 0.02 + 0.25 * shape;
+      y += cutoff * (noise() - y);
+      return y * shape;
+    }),
+    0.8,
+  );
+}
+
+// Rep pops, rising in pitch.
+[420, 520, 640].forEach((f, idx) => {
+  write(`pop${idx + 1}`, make(0.14, (t) => {
+    const freq = f * 1.8 - f * 0.8 * Math.min(1, t / 0.05);
+    return env(t, 0.002, 0.04) * Math.sin(TAU * freq * t);
+  }), 0.8);
+});
+
+// Big hit: deep sine drop + noise crack.
+write(
+  "boom",
+  make(1.4, (t) => {
+    const freq = 90 - 50 * Math.min(1, t / 0.4);
+    return env(t, 0.003, 0.35) * Math.sin(TAU * freq * t) + env(t, 0.001, 0.05) * noise() * 0.6;
+  }),
+  0.95,
+);
+
+// Little victory chime.
+write(
+  "chime",
+  make(1.6, (t) => {
+    const a = env(t, 0.003, 0.5) * (Math.sin(TAU * 1318.5 * t) + 0.4 * Math.sin(TAU * 2637 * t));
+    const b = t > 0.12 ? env(t - 0.12, 0.003, 0.6) * Math.sin(TAU * 1975.5 * (t - 0.12)) : 0;
+    return a + b;
+  }),
+  0.55,
+);
+
+// ---------------------------------------------------------------------------
+// Sounds for the film "OLDER." (all synthesised, YouTube-safe)
+// ---------------------------------------------------------------------------
+
+// Seamless loop: render a little extra and crossfade the tail into the head.
+const loopify = (seconds, fn, cf = 0.5) => {
+  const n = Math.floor(seconds * RATE);
+  const c = Math.floor(cf * RATE);
+  const raw = make(seconds + cf, fn);
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) out[i] = raw[i];
+  for (let i = 0; i < c; i++) {
+    const a = i / c;
+    out[i] = raw[i] * a + raw[n + i] * (1 - a);
+  }
+  return out;
+};
+const lowpass = (cut) => {
+  let y = 0;
+  return (x) => (y += cut * (x - y));
+};
+
+// Neon tube hum (loop).
+{
+  const lp = lowpass(0.05);
+  write(
+    "neonhum",
+    loopify(10, (t) => {
+      const am = 0.85 + 0.15 * Math.sin(TAU * 0.5 * t);
+      return am * (0.5 * Math.sin(TAU * 60 * t) + 0.25 * Math.sin(TAU * 120 * t) + 0.12 * Math.sin(TAU * 180 * t)) + 0.6 * lp(noise());
+    }),
+    0.5,
+  );
+}
+
+// Night: soft wind + two crickets (loop).
+{
+  const lp = lowpass(0.012);
+  const chirpsA = [0.3, 1.25, 2.1, 3.05, 3.9, 4.85, 5.7, 6.65, 7.5, 8.45];
+  const chirpsB = [0.75, 2.6, 4.4, 6.2, 8.0];
+  const chirp = (t, starts, f) => {
+    let s = 0;
+    for (const c of starts) {
+      for (let p = 0; p < 3; p++) {
+        const u = t - c - p * 0.045;
+        if (u > 0 && u < 0.022) s += Math.sin(Math.PI * (u / 0.022)) * Math.sin(TAU * f * u);
+      }
+    }
+    return s;
+  };
+  write(
+    "night",
+    loopify(10, (t) => 1.6 * lp(noise()) * (0.7 + 0.3 * Math.sin(TAU * 0.1 * t)) + 0.18 * chirp(t, chirpsA, 4300) + 0.12 * chirp(t, chirpsB, 3900)),
+    0.45,
+  );
+}
+
+// Sun core: deep rumble (loop).
+{
+  const lp = lowpass(0.02);
+  write(
+    "corebed",
+    loopify(10, (t) => {
+      const am = 0.8 + 0.2 * Math.sin(TAU * 0.3 * t);
+      return am * (0.55 * Math.sin(TAU * 35 * t) + 0.35 * Math.sin(TAU * 52 * t + 0.7)) + 1.8 * lp(noise());
+    }),
+    0.6,
+  );
+}
+
+// Space: slow, wide pad (loop).
+write(
+  "spacebed",
+  loopify(10, (t) => {
+    const am = 0.75 + 0.25 * Math.sin(TAU * 0.2 * t);
+    let s = 0;
+    for (const f of [110, 164.8, 220, 277.2, 329.6]) s += Math.sin(TAU * f * t) + Math.sin(TAU * (f + 0.2) * t);
+    return am * s;
+  }),
+  0.4,
+);
+
+// Tape rewind.
+{
+  let ph = 0;
+  write(
+    "rewind",
+    make(3.0, (t) => {
+      const f = 250 + 1400 * Math.sin((Math.PI / 2) * (t / 3.0)) ** 2;
+      ph += (TAU * f) / RATE;
+      const e = Math.min(1, t / 0.1, (3.0 - t) / 0.08);
+      return e * (Math.sin(ph) * (0.6 + 0.4 * Math.sin(TAU * 22 * t)) + 0.15 * noise());
+    }),
+    0.6,
+  );
+}
+
+// Bounce tinks.
+[1800, 2200, 2650].forEach((f, i) => {
+  write(`tink${i + 1}`, make(0.15, (t) => env(t, 0.001, 0.035) * (Math.sin(TAU * f * t) + 0.5 * Math.sin(TAU * 2.76 * f * t))), 0.5);
+});
+
+// Fusion impact.
+write(
+  "fuse",
+  make(1.6, (t) => {
+    const boom = env(t, 0.003, 0.5) * Math.sin(TAU * (70 - 35 * Math.min(1, t / 0.6)) * t);
+    const crack = env(t, 0.001, 0.04) * noise() * 0.7;
+    const shimmer = env(t, 0.01, 0.4) * (0.6 + 0.4 * Math.sin(TAU * 9 * t)) * (Math.sin(TAU * 2000 * t) + Math.sin(TAU * 2500 * t) + Math.sin(TAU * 3150 * t)) * 0.12;
+    return boom + crack + shimmer;
+  }),
+  0.95,
+);
+
+// Birth sparkle arpeggio.
+write(
+  "birth",
+  make(1.3, (t) => {
+    let s = 0;
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      const u = t - i * 0.08;
+      if (u > 0) s += env(u, 0.004, 0.35) * (Math.sin(TAU * f * u) + 0.25 * Math.sin(TAU * 2 * f * u));
+    });
+    return s;
+  }),
+  0.6,
+);
+
+// UI blip.
+write("blip", make(0.07, (t) => env(t, 0.002, 0.015) * Math.sin(TAU * 1400 * t)), 0.4);
+
+// Riser into the escape.
+{
+  let y = 0;
+  let ph = 0;
+  write(
+    "riser",
+    make(3.0, (t) => {
+      const k = t / 3.0;
+      y += (0.02 + 0.38 * k) * (noise() - y);
+      ph += (TAU * (180 + 920 * k * k)) / RATE;
+      return k * k * (0.8 * y + 0.5 * Math.sin(ph));
+    }),
+    0.8,
+  );
+}
+
+// Plasma bubble plop.
+{
+  let ph = 0;
+  write(
+    "plop",
+    make(0.16, (t) => {
+      ph += (TAU * (300 + 600 * Math.min(1, t / 0.06))) / RATE;
+      return env(t, 0.003, 0.04) * Math.sin(ph);
+    }),
+    0.6,
+  );
+}
+
+// Bright bell for the Moon bounce.
+write(
+  "ding",
+  make(2.0, (t) => env(t, 0.002, 0.7) * (Math.sin(TAU * 1568 * t) + 0.35 * Math.sin(TAU * 3136 * t) + 0.25 * Math.sin(TAU * 2349 * t))),
+  0.6,
+);
+
+// Soft clock tick.
+{
+  let prev = 0;
+  write(
+    "tick",
+    make(0.04, (t) => {
+      const n = noise();
+      const hp = n - prev;
+      prev = n;
+      return env(t, 0.0005, 0.004) * hp;
+    }),
+    0.5,
+  );
+}
+
+// Warm swell (light entering the eye).
+write(
+  "swell",
+  make(2.4, (t) => {
+    const e = Math.min((t / 2.2) ** 2, 1) * Math.min(1, (2.4 - t) / 0.15);
+    let s = 0;
+    for (const f of [261.63, 329.63, 392.0, 523.25]) s += Math.sin(TAU * f * t) + 0.3 * Math.sin(TAU * 2 * f * t);
+    return e * s;
+  }),
+  0.55,
+);
+
+// Sparkle pings.
+{
+  const pings = [0, 0.09, 0.17, 0.3, 0.38, 0.52, 0.61, 0.77, 0.9].map((s, i) => [s, 2000 + ((i * 733) % 2200)]);
+  write(
+    "sparkle",
+    make(1.6, (t) => {
+      let s = 0;
+      for (const [st, f] of pings) {
+        const u = t - st;
+        if (u > 0) s += env(u, 0.002, 0.12) * Math.sin(TAU * f * u);
+      }
+      return s;
+    }),
+    0.5,
+  );
+}
+
+// The Shadow's low drone.
+write(
+  "drone",
+  make(3.5, (t) => {
+    const e = Math.min(1, t / 1.2) * Math.min(1, (3.5 - t) / 1.0);
+    let s = 0;
+    for (let k = 1; k <= 6; k++) s += (Math.sin(TAU * 55 * k * t) + Math.sin(TAU * 58.3 * k * t)) / k;
+    return e * Math.tanh(1.5 * s);
+  }),
+  0.7,
+);
+
+// Neon tube switching on: click + crackly buzz.
+write(
+  "buzzon",
+  make(0.4, (t) => {
+    const click = env(t, 0.0005, 0.005) * noise();
+    const gate = Math.sin(TAU * 37 * t) > -0.3 ? 1 : 0.2;
+    const buzz = Math.exp(-t / 0.12) * gate * (0.6 * Math.sign(Math.sin(TAU * 120 * t)) + 0.4 * Math.sin(TAU * 240 * t)) * 0.35;
+    return click + buzz;
+  }),
+  0.6,
+);
+
+// Neon tube dying: crackle + falling buzz.
+{
+  let ph = 0;
+  write(
+    "fizz",
+    make(0.7, (t) => {
+      ph += (TAU * (120 - 60 * (t / 0.7))) / RATE;
+      const crackle = (noise() > 0.6 ? 1 : 0) * noise() * Math.exp(-t / 0.25);
+      return 0.6 * crackle + 0.3 * Math.exp(-t / 0.3) * Math.sign(Math.sin(ph));
+    }),
+    0.55,
+  );
+}

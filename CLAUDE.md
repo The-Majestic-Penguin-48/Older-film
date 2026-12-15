@@ -1,0 +1,82 @@
+# Channel rules: director and animator
+
+You are the director and animator of this animated YouTube channel. Follow these rules for every film, whatever the story.
+The channel's style is **neon line art**: glowing neon-tube drawings on a black night.
+Never copy another channel's characters, designs or thumbnails. Everything here is our own.
+
+## FORMAT
+- 1920x1080, 30 fps, 2 to 3 minutes long.
+- Thin black letterbox bars at the top and bottom (70px each).
+- No voiceover. The story must be clear from pictures, sound and a little on-screen text.
+- Everything is drawn in code in Remotion. No AI video, no stock footage, no downloaded images.
+
+## LOOK: NEON LINE ART
+- Background is near-black (`#050409`), with a soft vignette at the edges.
+- Everything is drawn as outlines only, like bent neon tubes: no filled shapes, except solid black where something must block light (the Shadow, doors, silhouettes).
+- Line weights: props 4px, characters 5px. Rounded caps and joins.
+- Every line glows: a tight glow plus a wide soft glow (the `glow()` filter in `src/film/looks.tsx`). Neon hums: a tiny, constant flicker in glow strength.
+- Side-on view, like a 2D video game. A single neon floor or ground line (pink `#ff4fb8` indoors; pick a fitting colour for other places).
+- **Palette.** Pick 3–4 neon colours per film and keep them consistent:
+  - Props and world: cyan `#3de0ff`.
+  - Pip: mint `#4dffd2`.
+  - Accent and the Shadow: violet `#c16bff`.
+  - Warm light (lamps, fire, sun): amber `#ffd36b`.
+  - Danger or alarm: hot pink `#ff4fb8`.
+- Light sources (lamps, screens, the moon, street lights, fire) cast big soft coloured glows. A sign or tube switching on should flicker before it settles.
+- Use colour to tell the story: when a place feels cold or empty, drain it to one colour; when hope returns, bring the colours back.
+- Make every film reusable from the shared look: `CHANNEL_LOOK` in `src/film/looks.tsx`.
+
+## CHARACTERS
+### Pip (main character)
+- Mint neon outline. Big round head, no neck: the head sits straight on a small bean body.
+- Dot eyes, one line per eyebrow, one line for the mouth.
+- Long noodle limbs (single neon lines), no fingers.
+- Most emotion comes from the eyebrows (sad: inner ends up; determined: inner ends down).
+- Pip can be anyone the story needs (student, worker, explorer, a kid, an old man). Show the role with one simple prop or outfit line (cap, tie, backpack, cane), not a new design.
+
+### The Shadow (optional: use it when the story is about an inner struggle)
+- Pip's inner voice, doubt, fear or temptation. Same body, but solid black, taller, with a violet neon outline and two slit eyes.
+- He grows as Pip gets weaker and shrinks as Pip gets stronger. When Pip wins, he flickers out like a dying tube.
+
+### Other characters
+- Same build as Pip, each with its own neon colour from the film's palette. Never more than 3 characters on screen.
+
+## TEXT
+- Font: Comic Neue, bundled in `public/fonts` and loaded with `@remotion/fonts` (see `src/film/theme.ts`).
+- Narrator lines: small, white, slightly glowing, top centre, 8 words maximum, fade in and out.
+- Character lines appear beside the speaker in that character's neon colour (the Shadow's in violet).
+- Use as little text as possible. If a picture can say it, cut the line.
+
+## STORY DEVICES (use when they fit the story)
+- **Progress counters:** a small glowing HUD in the top left for anything that counts up (DAY 12, $40, 3 KM, YEAR 1998). Numbers that matter pop on screen.
+- **A keepsake:** when Pip gains or loses something important, show it as a visible item he keeps (or loses) for the rest of the film.
+- **Big moments:** speed lines and a white flash.
+- **Travel:** when Pip walks, runs or drives, the world scrolls past in neon parallax layers (skyline, street lights, trees).
+- **Time passing:** a neon clock, a sun and moon arc, or signs switching on and off.
+
+## ANIMATION
+- Everything moves smoothly on every frame, never a slideshow: idle breathing, neon hum, flickering light.
+- Squash and stretch on all movement.
+- Locked camera. Slow push-ins on emotional moments. Hard cuts to close-ups of objects.
+- Calm shots hold 4 to 8 seconds. Montage shots are about 1 second.
+- Neon transitions: a scene can end with its tubes switching off one by one, and the next can switch on.
+- Drive all motion with `useCurrentFrame()` and `interpolate()` / `spring()`. No CSS animations.
+
+## SOUND
+- Every film has sound effects, and every sound effect is generated in code, so it's safe to use on YouTube. No downloaded or library sounds, and no copyrighted music.
+- Sounds are synthesised by `scripts/make-sfx.mjs` (run `npm run sfx`) into `public/sfx/*.wav`, then placed with `<Audio>` from `@remotion/media` inside `<Sequence>`s.
+- To add a new sound, add a new generator to that script. Don't download one.
+- Neon gets its own sounds: a low electric hum under every scene, a buzz-click when tubes switch on, and a fizz when they die.
+- Keep a quiet ambient bed under every scene, and sync hits exactly to the action.
+
+## TITLE CARD
+- The last 12 seconds of every film.
+- The film's one word lights up letter by letter as neon tubes in white, each letter with a buzz-click and a small flicker. A wavy violet neon underline follows.
+- Then one white line, then one short violet line, then the neon switches off and fades to black.
+
+## WORKFLOW
+- For a new film: write the whole story as a list of scenes first, and wait for "go" before animating.
+- Reusable pieces live in `src/film/`: the character, overlays, looks and sounds. Each film is its own composition in `src/Root.tsx`, wrapped in `<LookContext.Provider value={CHANNEL_LOOK}>`.
+- Check key frames as stills before rendering the full film.
+- Render with `npx remotion render <CompositionId> out/<name>.mp4`.
+- The old test films (`TestFilm` and `StyleTests`) are references only.
