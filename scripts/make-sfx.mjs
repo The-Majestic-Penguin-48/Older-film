@@ -358,3 +358,252 @@ write(
     0.55,
   );
 }
+
+// ===========================================================================
+// Neon Ministries (Genesis) sounds
+// ===========================================================================
+
+// A soft choir-like "ah" pad for God's presence (loop). Each voice is a sum of
+// harmonics weighted around the formants of an open "ah" (~700 Hz, ~1150 Hz),
+// with slow vibrato and a little detune between voices.
+{
+  const voices = [146.83, 220.0, 293.66, 369.99, 440.0]; // D3 A3 D4 F#4 A4
+  const formant = (f) => Math.exp(-(((f - 720) / 260) ** 2)) + 0.6 * Math.exp(-(((f - 1150) / 320) ** 2)) + 0.25 * Math.exp(-(((f - 2600) / 500) ** 2));
+  write(
+    "holy",
+    loopify(12, (t) => {
+      let s = 0;
+      voices.forEach((f0, vi) => {
+        for (const det of [-0.35, 0.35]) {
+          const vib = 1 + 0.004 * Math.sin(TAU * (4.6 + vi * 0.3) * t + vi);
+          const f = (f0 + det) * vib;
+          for (let k = 1; k <= 10; k++) {
+            const fk = f * k;
+            if (fk > 4000) break;
+            s += (formant(fk) / k ** 0.6) * Math.sin(TAU * fk * t + k * vi);
+          }
+        }
+      });
+      return s * (0.8 + 0.2 * Math.sin(TAU * 0.08 * t));
+    }, 1.0),
+    0.42,
+  );
+}
+
+// God's word arriving: a soft shimmer that swells and fades.
+{
+  const lp = lowpass(0.05);
+  write(
+    "verse",
+    make(3.2, (t) => {
+      const e = Math.min(1, (t / 0.9) ** 2) * Math.exp(-Math.max(0, t - 0.9) / 0.9);
+      let s = 0;
+      for (const f of [587.33, 880, 1174.66, 1760]) s += Math.sin(TAU * f * t + Math.sin(TAU * 5 * t) * 0.3) / (f / 587);
+      return e * (s + 0.4 * lp(noise()));
+    }),
+    0.5,
+  );
+}
+
+// "Let there be light": a huge bright bloom (rising air + a wide major chord).
+{
+  const lp = lowpass(0.03);
+  write(
+    "light",
+    make(6, (t) => {
+      const rise = Math.min(1, (t / 0.25) ** 2);
+      const e = rise * Math.exp(-Math.max(0, t - 0.25) / 2.2);
+      let s = 0;
+      for (const f of [73.42, 146.83, 220, 293.66, 369.99, 440, 587.33, 880]) {
+        s += Math.sin(TAU * f * t) + 0.5 * Math.sin(TAU * f * 1.003 * t);
+      }
+      return e * (0.5 * s + 6 * lp(noise()) * Math.exp(-t / 0.8));
+    }),
+    0.8,
+  );
+}
+
+// The deep: dark water in the void (loop).
+{
+  const lp1 = lowpass(0.004);
+  const lp2 = lowpass(0.02);
+  write(
+    "deep",
+    loopify(12, (t) => {
+      const swell = 0.6 + 0.4 * Math.sin(TAU * t / 6);
+      return 4 * lp1(noise()) * swell + 0.6 * lp2(noise()) * (0.5 + 0.5 * Math.sin(TAU * t / 4 + 1)) + 0.3 * Math.sin(TAU * 41 * t);
+    }),
+    0.55,
+  );
+}
+
+// Sea: gentle waves (loop).
+{
+  const lp = lowpass(0.03);
+  write(
+    "sea",
+    loopify(10, (t) => {
+      const wave = Math.max(0, Math.sin(TAU * t / 5)) ** 2 + 0.5 * Math.max(0, Math.sin(TAU * t / 5 + 2.4)) ** 3;
+      return lp(noise()) * (0.25 + wave);
+    }),
+    0.5,
+  );
+}
+
+// Eden: warm air, soft birdsong (loop).
+{
+  const lp = lowpass(0.01);
+  const calls = [0.4, 1.7, 2.3, 4.1, 5.6, 6.2, 7.9, 9.0];
+  write(
+    "garden",
+    loopify(10, (t) => {
+      let s = 1.2 * lp(noise());
+      calls.forEach((c, i) => {
+        for (let n = 0; n < 3; n++) {
+          const u = t - c - n * 0.13;
+          if (u > 0 && u < 0.09) {
+            const f = 2600 + 900 * Math.sin(Math.PI * u / 0.09) + 300 * i;
+            s += 0.12 * Math.sin(Math.PI * u / 0.09) * Math.sin(TAU * f * u);
+          }
+        }
+      });
+      return s;
+    }),
+    0.4,
+  );
+}
+
+// Wind over open fields (loop).
+{
+  const lp = lowpass(0.008);
+  write(
+    "wind",
+    loopify(10, (t) => lp(noise()) * (0.6 + 0.4 * Math.sin(TAU * t / 5) * Math.sin(TAU * t / 3.3))),
+    0.45,
+  );
+}
+
+// A bird call.
+write(
+  "chirp",
+  make(0.5, (t) => {
+    let s = 0;
+    for (let n = 0; n < 2; n++) {
+      const u = t - n * 0.16;
+      if (u > 0 && u < 0.1) s += Math.sin(Math.PI * u / 0.1) * Math.sin(TAU * (3000 + 1500 * (u / 0.1)) * u);
+    }
+    return s;
+  }),
+  0.4,
+);
+
+// The breath of life: an inhale swell, then a soft release.
+{
+  const lp = lowpass(0.06);
+  write(
+    "breath",
+    make(2.6, (t) => {
+      const e = t < 1.6 ? (t / 1.6) ** 2 : Math.exp(-(t - 1.6) / 0.35);
+      let tone = 0;
+      for (const f of [293.66, 440, 587.33]) tone += Math.sin(TAU * f * t);
+      return e * (2.5 * lp(noise()) + 0.12 * tone * Math.min(1, t / 1.2));
+    }),
+    0.6,
+  );
+}
+
+// The serpent: a soft hiss with tremolo.
+{
+  let prev = 0;
+  write(
+    "hiss",
+    make(1.4, (t) => {
+      const n = noise();
+      const hp = n - prev;
+      prev = n;
+      const e = Math.min(1, t / 0.15) * Math.min(1, (1.4 - t) / 0.4);
+      return e * hp * (0.7 + 0.3 * Math.sin(TAU * 11 * t));
+    }),
+    0.35,
+  );
+}
+
+// A bite into fruit.
+write(
+  "bite",
+  make(0.3, (t) => {
+    const crunch = (noise() > 0.2 ? 1 : 0) * noise() * Math.exp(-t / 0.05);
+    return crunch + 0.5 * Math.exp(-t / 0.03) * Math.sin(TAU * 180 * t);
+  }),
+  0.6,
+);
+
+// A sheep's bleat (vibrato buzz through an "eh" formant).
+{
+  const lp = lowpass(0.25);
+  let ph = 0;
+  write(
+    "bleat",
+    make(0.8, (t) => {
+      const f = 320 * (1 + 0.035 * Math.sin(TAU * 7 * t)) * (1 - 0.1 * t);
+      ph += (TAU * f) / RATE;
+      const e = Math.min(1, t / 0.05) * Math.min(1, (0.8 - t) / 0.25);
+      const saw = (ph / TAU) % 1;
+      return e * lp(saw * 2 - 1);
+    }),
+    0.4,
+  );
+}
+
+// A heartbeat (two thumps).
+write(
+  "heart",
+  make(1.0, (t) => {
+    let s = 0;
+    for (const [st, a] of [[0, 1], [0.28, 0.7]]) {
+      const u = t - st;
+      if (u > 0) s += a * Math.exp(-u / 0.06) * Math.sin(TAU * (55 - 20 * u) * u);
+    }
+    return s;
+  }),
+  0.85,
+);
+
+// The flaming sword (loop): crackle and roar.
+{
+  const lp = lowpass(0.05);
+  write(
+    "flame",
+    loopify(4, (t) => {
+      const crack = (noise() > 0.97 ? 1 : 0) * noise();
+      return 1.4 * lp(noise()) * (0.8 + 0.2 * Math.sin(TAU * 3 * t)) + 0.6 * crack;
+    }),
+    0.5,
+  );
+}
+
+// A low, sad tone for loss (soft minor chord fading in and out).
+write(
+  "sorrow",
+  make(5, (t) => {
+    const e = Math.min(1, t / 1.5) * Math.min(1, (5 - t) / 2);
+    let s = 0;
+    for (const f of [110, 130.81, 164.81, 220]) s += Math.sin(TAU * f * t) + 0.4 * Math.sin(TAU * f * 1.004 * t);
+    return e * s;
+  }),
+  0.45,
+);
+
+// Hope: a rising major arpeggio with a bell top.
+write(
+  "hope",
+  make(3.5, (t) => {
+    let s = 0;
+    [293.66, 369.99, 440, 587.33, 739.99].forEach((f, i) => {
+      const u = t - i * 0.18;
+      if (u > 0) s += env(u, 0.01, 1.2) * (Math.sin(TAU * f * u) + 0.3 * Math.sin(TAU * 2 * f * u));
+    });
+    return s;
+  }),
+  0.5,
+);
