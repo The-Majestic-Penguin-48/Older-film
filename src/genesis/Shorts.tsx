@@ -150,7 +150,7 @@ const WAY_SHOTS: Shot[] = [
     sceneStart: WT.promise,
     a: 240,
     b: 530,
-    cx: [[0, 1060]],
+    cx: [[0, 1100]],
   },
 ];
 export const WAY_SHORT_DURATION = cutDuration(WAY_SHOTS);

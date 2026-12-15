@@ -1330,8 +1330,8 @@ const Promise_: React.FC = () => {
       <Tag
         x={CHILD.x}
         y={headTop(CHILD.s) - 20}
-        dx={110}
-        dy={-110}
+        dx={-50}
+        dy={-140}
         text="THE RESCUER"
         sub="her child · Genesis 3:15"
         c={G.gold}
