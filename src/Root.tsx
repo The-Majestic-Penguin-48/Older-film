@@ -3,6 +3,7 @@ import { Banner, ProfilePic } from "./brand/Brand";
 import { MinistriesBanner, MinistriesPic } from "./brand/Ministries";
 import { OlderThumbnail } from "./older/Thumbnail";
 import { TestFilm } from "./TestFilm";
+import { Thumbnail } from "./genesis/Thumbnails";
 import { Older, OLDER_DURATION } from "./older/Older";
 import { OlderShort, OLDER_SHORT_DURATION } from "./older/OlderShort";
 import { GenesisLab } from "./genesis/Lab";
@@ -96,6 +97,14 @@ export const RemotionRoot: React.FC = () => {
           width={1920}
           height={1080}
         />
+      </Folder>
+      <Folder name="Thumbnails">
+        <Still id="LetThereBe-Thumb" component={Thumbnail} width={1920} height={1080} defaultProps={{ which: "ltb" as const }} />
+        <Still id="LetThereBe-Short-Thumb" component={Thumbnail} width={1080} height={1920} defaultProps={{ which: "ltb" as const }} />
+        <Still id="WhereAreYou-Thumb" component={Thumbnail} width={1920} height={1080} defaultProps={{ which: "way" as const }} />
+        <Still id="WhereAreYou-Short-Thumb" component={Thumbnail} width={1080} height={1920} defaultProps={{ which: "way" as const }} />
+        <Still id="Keeper-Thumb" component={Thumbnail} width={1920} height={1080} defaultProps={{ which: "keeper" as const }} />
+        <Still id="Keeper-Short-Thumb" component={Thumbnail} width={1080} height={1920} defaultProps={{ which: "keeper" as const }} />
       </Folder>
       <Folder name="Brand">
         <Still
