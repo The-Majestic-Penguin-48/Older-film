@@ -6,7 +6,7 @@ import {
   Sequence,
   useCurrentFrame,
 } from "remotion";
-import { Bed, Sfx } from "../film/audio";
+import { Sfx } from "../film/audio";
 import { CHANNEL_LOOK, LookContext } from "../film/looks";
 import { Letterbox } from "../film/Overlays";
 import { Hud, Tag } from "../older/neon";
@@ -1277,41 +1277,8 @@ export const Keeper: React.FC = () => (
       })}
       <Letterbox />
 
-      {/* Score: melodic beds, all in D major / B minor (scripts/make-music.mjs) */}
-      <Bed src="m_wonder" from={0} to={T.offerings + OFF.beam - 10} vol={0.38} fadeIn={30} fadeOut={60} start={20} />
-      <Bed src="m_birds" from={0} to={T.door + 30} vol={0.24} fadeIn={20} fadeOut={40} />
-      <Bed
-        src="m_grace"
-        from={T.offerings + OFF.beam - 30}
-        to={T.offerings + OFF.fall + 20}
-        vol={0.42}
-        fadeIn={30}
-        fadeOut={40}
-        start={10}
-      />
-      <Bed
-        src="m_tension"
-        from={T.offerings + OFF.fall}
-        to={T.field + FIELD.cut}
-        vol={0.36}
-        fadeIn={60}
-        fadeOut={2}
-      />
-      <Bed src="m_crickets" from={T.door} to={T.field + 20} vol={0.26} fadeIn={40} fadeOut={20} />
-      <Bed src="m_birds" from={T.field} to={T.field + FIELD.cut} vol={0.2} fadeIn={20} fadeOut={2} start={30} />
-      {/* After the cut: nothing. Then crickets, alone, and a sad piano. */}
-      <Bed src="m_crickets" from={T.field + FIELD.out + 10} to={T.mercy + 30} vol={0.34} fadeIn={60} fadeOut={30} start={20} />
-      <Bed src="m_sorrow" from={T.field + FIELD.out + 6} to={T.mercy + MERCY.v2} vol={0.38} fadeIn={75} fadeOut={40} />
-      <Bed
-        src="m_grace"
-        from={T.mercy + MERCY.v2 - 20}
-        to={T.title + TITLE_DUR - 4}
-        vol={0.44}
-        fadeIn={60}
-        fadeOut={90}
-        start={40}
-      />
-
+      {/* Sound effects only: no background music or ambience. Silence between hits is fine. */}
+      
       {/* God's word: one chord, for His mercy */}
       <Sfx src="n_word4" at={T.mercy + MERCY.v2} vol={0.28} />
 
@@ -1341,7 +1308,7 @@ export const Keeper: React.FC = () => (
       <Sfx src="steps" at={T.field + 10} vol={0.28} />
       <Sfx src="steps" at={T.field + 110} vol={0.22} />
       <Sfx src="n_tension" at={T.field + FIELD.stop} vol={0.34} />
-      <Sfx src="thud" at={T.field + FIELD.cut} vol={0.5} />
+      <Sfx src="thud" at={T.field + FIELD.cut} vol={0.38} />
       <Sfx src="n_out" at={T.field + FIELD.flick} vol={0.34} />
 
       {/* 5 The question */}

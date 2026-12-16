@@ -6,7 +6,7 @@ import {
   Sequence,
   useCurrentFrame,
 } from "remotion";
-import { Bed, Sfx } from "../film/audio";
+import { Sfx } from "../film/audio";
 import { CHANNEL_LOOK, LookContext } from "../film/looks";
 import { Letterbox } from "../film/Overlays";
 import { Hud, Tag } from "../older/neon";
@@ -1045,13 +1045,7 @@ export const LetThereBe: React.FC = () => (
       })}
       <Letterbox />
 
-      {/* Score: melodic beds, all in D major (see scripts/make-music.mjs).
-          No hum, no noise, no air: just music, and creatures once made. */}
-      <Bed src="m_void" from={0} to={T.light + LIGHT.flash + 6} vol={0.5} fadeIn={40} fadeOut={6} />
-      <Bed src="m_wonder" from={T.light + LIGHT.flash + 30} to={T.adam + 40} vol={0.44} fadeIn={90} fadeOut={90} />
-      <Bed src="m_birds" from={T.day5 + DAY5.birds + 20} to={T.day6 + 60} vol={0.22} fadeIn={40} fadeOut={40} />
-      <Bed src="m_grace" from={T.adam - 70} to={T.title + TITLE_DUR - 4} vol={0.4} fadeIn={90} fadeOut={90} />
-      <Bed src="m_birds" from={T.eden} to={T.rest + 200} vol={0.24} fadeIn={40} fadeOut={60} start={25} />
+      {/* Sound effects only: no background music or ambience. Silence between hits is fine. */}
 
       {/* God's first word */}
       <Sfx src="n_word1" at={verseAt("deep", DEEP.v1)} vol={0.3} />
@@ -1066,7 +1060,7 @@ export const LetThereBe: React.FC = () => (
       <Sfx src="n_bell7" at={T.rest + 4} vol={0.28} />
       {/* 1-2 The deep, then light */}
       <Sfx src="n_glide" at={T.deep + DEEP.glide[0] + 10} vol={0.32} />
-      <Sfx src="n_light" at={T.light + LIGHT.flash - 4} vol={0.75} />
+      <Sfx src="n_light" at={T.light + LIGHT.flash - 4} vol={0.5} />
       {/* 3 Day 2: the waters part */}
       <Sfx src="splash" at={T.day2 + DAY2.split[0] + 6} vol={0.4} />
       {/* 4 Day 3: land rises, grass, then each tree plucks the next harp note */}

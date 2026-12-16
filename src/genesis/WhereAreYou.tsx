@@ -7,7 +7,7 @@ import {
   useCurrentFrame,
 } from "remotion";
 import { headOffset } from "../film/Character";
-import { Bed, Sfx } from "../film/audio";
+import { Sfx } from "../film/audio";
 import { CHANNEL_LOOK, LookContext } from "../film/looks";
 import { Letterbox } from "../film/Overlays";
 import { Tag } from "../older/neon";
@@ -1686,16 +1686,7 @@ export const WhereAreYou: React.FC = () => (
       })}
       <Letterbox />
 
-      {/* Score: melodic beds, all in D major / B minor (scripts/make-music.mjs) */}
-      <Bed src="m_grace" from={0} to={T.serpent + 60} vol={0.4} fadeIn={30} fadeOut={90} />
-      <Bed src="m_birds" from={0} to={T.bite + BITE.eat} vol={0.3} fadeIn={20} fadeOut={6} />
-      <Bed src="m_tension" from={T.serpent - 40} to={T.bite + BITE.eat} vol={0.36} fadeIn={90} fadeOut={4} />
-      <Bed src="m_void" from={T.bite + BITE.eat - 4} to={T.bite + BITE.die1 + 30} vol={0.34} fadeIn={24} fadeOut={30} start={8} />
-      <Bed src="m_crickets" from={T.bite + BITE.die1 - 10} to={T.where + 20} vol={0.3} fadeIn={40} fadeOut={30} />
-      <Bed src="m_sorrow" from={T.bite + BITE.die3} to={T.where + WHERE.big + 20} vol={0.4} fadeIn={60} fadeOut={30} />
-      <Bed src="m_grace" from={T.where + WHERE.big - 40} to={T.where + D.where + 10} vol={0.4} fadeIn={30} fadeOut={30} start={30} />
-      <Bed src="m_sorrow" from={T.cost} to={T.promise + PROM.child} vol={0.4} fadeIn={30} fadeOut={30} start={40} />
-      <Bed src="m_grace" from={T.promise + PROM.child - 10} to={T.title + TITLE_DUR - 4} vol={0.45} fadeIn={30} fadeOut={90} start={55} />
+      {/* Sound effects only: no background music or ambience. Silence between hits is fine. */}
 
       {/* God's word: one chord, for the promise */}
       <Sfx src="n_word2" at={T.promise + PROM.v} vol={0.28} />

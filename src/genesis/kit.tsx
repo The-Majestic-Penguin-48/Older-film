@@ -691,7 +691,7 @@ export const TitleSounds: React.FC<{ word: string; at: number }> = ({ word, at }
           vol={0.2}
         />
       ))}
-      <Sfx src="n_end" at={at + letters[n - 1] + 20} vol={0.4} />
+      <Sfx src="n_end" at={at + letters[n - 1] + 20} vol={0.3} />
       <Sfx src="n_fall4" at={at + TITLE_OFF} vol={0.3} />
     </>
   );

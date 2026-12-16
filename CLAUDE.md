@@ -75,12 +75,12 @@ Never copy another channel's characters, designs or thumbnails. Everything here 
 
 ## SOUND
 - Every film has sound effects, and every sound effect is generated in code, so it's safe to use on YouTube. No downloaded or library sounds, and no copyrighted music.
-- Sound effects are synthesised by `scripts/make-sfx.mjs` (`npm run sfx`) and the musical score by `scripts/make-music.mjs` (`npm run music`), into `public/sfx/*.wav`, then placed with `<Audio>` from `@remotion/media` inside `<Sequence>`s (`Bed` for loops, `Sfx` for one-shots in `src/film/audio.tsx`).
+- Sound effects are synthesised by `scripts/make-sfx.mjs` (`npm run sfx`) and the tuned bells, plucks and chords by `scripts/make-music.mjs` (`npm run music`), into `public/sfx/*.wav`, then placed with `<Audio>` from `@remotion/media` inside `<Sequence>`s (`Sfx` in `src/film/audio.tsx`).
 - To add a new sound, add a new generator to one of those scripts. Don't download one.
-- **The score is melodic, not noise.** Beds are gentle tuned music (`m_wonder`, `m_grace`, `m_void`, `m_sorrow`, `m_tension`, plus pure-tone `m_birds` / `m_crickets`). Everything is in D major (sad or tense scenes in B minor, the same notes), so every bell, pluck and chord fits with every bed.
-- NEVER use noise beds, electric hum, drones with vibrato, pitch glides, detuned or beating voices, or "ah" choir pads: they read as static, whirring or UFO sounds. The old `bed_*`, `dim*`, `light`, `tension`, `swell`, `gong` sounds in `make-sfx.mjs` are retired.
-- Keep a quiet bed under every scene, and sync hits exactly to the action. Final mix is normalised to -16 LUFS.
-- Never lean on one sound. No one-shot should play more than about twice in a film (beds excepted). When things appear in a row, use a pitched family (`n_bell1`–`n_bell8`, `n_pluck1`–`n_pluck6`, `n_fall1`–`n_fall4`, `wood1`–`wood6`) so the row plays a melody instead of a repeat. Give each kind of event its own sound (wings, splash, footsteps, rustle...). Don't put a sound on every verse.
+- **No background tracks at all.** No music beds, ambience, drones, birds or crickets loops running under scenes. The owner finds them overwhelming. Only short sound effects, synced to things that happen on screen; silence between them is fine and wanted.
+- Sound effects are gentle and tuned (harp, bells, soft piano, short chords), all in D major / B minor so they never clash. Never use noise, hum, vibrato, pitch glides, detuned or beating voices, choir pads, or long sustained notes below ~80 Hz: they read as static, whirring or UFO sounds. The `m_*` beds and `Bed` component are retired for the Bible films.
+- Final mix is normalised gently, never boosted so far that quiet effects become loud.
+- Never lean on one sound. No one-shot should play more than about twice in a film. When things appear in a row, use a pitched family (`n_bell1`–`n_bell8`, `n_pluck1`–`n_pluck6`, `n_fall1`–`n_fall4`, `wood1`–`wood6`) so the row plays a melody instead of a repeat. Give each kind of event its own sound (wings, splash, footsteps, rustle...). Don't put a sound on every verse.
 
 ## TITLE CARD
 - The last 12 seconds of every film.
