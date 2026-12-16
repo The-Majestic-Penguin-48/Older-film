@@ -1301,7 +1301,7 @@ export const Keeper: React.FC = () => (
       <Bed src="m_birds" from={T.field} to={T.field + FIELD.cut} vol={0.2} fadeIn={20} fadeOut={2} start={30} />
       {/* After the cut: nothing. Then crickets, alone, and a sad piano. */}
       <Bed src="m_crickets" from={T.field + FIELD.out + 10} to={T.mercy + 30} vol={0.34} fadeIn={60} fadeOut={30} start={20} />
-      <Bed src="m_sorrow" from={T.question} to={T.mercy + MERCY.v2} vol={0.38} fadeIn={60} fadeOut={40} />
+      <Bed src="m_sorrow" from={T.field + FIELD.out + 6} to={T.mercy + MERCY.v2} vol={0.38} fadeIn={75} fadeOut={40} />
       <Bed
         src="m_grace"
         from={T.mercy + MERCY.v2 - 20}

@@ -758,16 +758,53 @@ const ADAM_X = 780;
 const EVE_X = 1150;
 const GROUND_E = 900;
 
+// Adam in his deep sleep, drawn lying flat (a rotated standing figure turns
+// his face into odd vertical marks). Head left, feet right; eyes gently closed.
+const SleepingAdam: React.FC<{ o: number; awake: boolean; frame: number }> = ({ o, awake, frame }) => {
+  if (o <= 0.01) return null;
+  const hx = 560;
+  const hy = GROUND_E - 58;
+  const by = GROUND_E - 34;
+  const br = Math.sin(frame / 22) * 2.5; // slow sleeping breath
+  return (
+    <g opacity={o}>
+      <Tube c={G.adam} w={5}>
+        <path d={`M 660 ${GROUND_E - 22} L 770 ${GROUND_E - 20} L 776 ${GROUND_E - 40}`} />
+        <path d={`M 660 ${GROUND_E - 44} L 760 ${GROUND_E - 46} L 766 ${GROUND_E - 66}`} />
+        <path d={`M ${hx + 66} ${by - 22} Q 680 ${by - 6} 700 ${by + 8}`} />
+      </Tube>
+      <Tube c={G.adam} w={5} fill={G.bg}>
+        <ellipse cx={640} cy={by - br * 0.4} rx={48} ry={31 + br} />
+      </Tube>
+      <Tube c={G.adam} w={5} fill={G.bg}>
+        <circle cx={hx} cy={hy} r={56} />
+      </Tube>
+      <Tube c={G.adam} w={4}>
+        {/* short hair on the crown (left), a soft beard along the jaw */}
+        <path d={`M ${hx - 30} ${hy - 47} Q ${hx - 60} ${hy - 30} ${hx - 56} ${hy + 4}`} />
+        <path d={`M ${hx - 22} ${hy + 50} Q ${hx + 10} ${hy + 66} ${hx + 44} ${hy + 34}`} />
+        {awake ? (
+          <path d={`M ${hx - 16} ${hy - 4} l 0 1 M ${hx + 16} ${hy - 4} l 0 1`} strokeWidth={9} />
+        ) : (
+          <path d={`M ${hx - 28} ${hy - 4} Q ${hx - 18} ${hy + 4} ${hx - 8} ${hy - 4} M ${hx + 8} ${hy - 4} Q ${hx + 18} ${hy + 4} ${hx + 28} ${hy - 4}`} />
+        )}
+        <path d={`M ${hx - 10} ${hy + 24} Q ${hx} ${hy + 28} ${hx + 10} ${hy + 24}`} />
+      </Tube>
+    </g>
+  );
+};
+
 const Eve: React.FC = () => {
   const frame = useCurrentFrame();
-  const rot = interpolate(frame, EVE.rise, [-90, 0], ease);
-  const lyLift = interpolate(frame, EVE.rise, [-42, 0], ease);
+  // He springs up from sleep: squash and stretch from the feet.
+  const sy = interpolate(frame, [EVE.rise[0], EVE.rise[0] + 7, EVE.rise[0] + 14, EVE.rise[0] + 20], [0.35, 1.08, 0.97, 1], clamp);
   const orbK = interpolate(frame, EVE.orb, [0, 1], ease);
   const orbX = ADAM_X - 140 + (EVE_X - (ADAM_X - 140)) * orbK;
   const orbY = GROUND_E - 60 - Math.sin(orbK * Math.PI) * 220 - orbK * 100;
   const ghost = interpolate(frame, [EVE.form, EVE.form + 30, EVE.alive, EVE.alive + 10], [0, 0.45, 0.45, 0], clamp);
   const eveO = flickerOn(frame, EVE.alive, "eve");
   const awake = frame > EVE.rise[0] - 10;
+  const sleepO = interpolate(frame, [EVE.rise[0], EVE.rise[0] + 4], [1, 0], clamp);
   return (
     <Stage
       vig="vEve"
@@ -791,8 +828,10 @@ const Eve: React.FC = () => {
       }
     >
       <Hills d={`M -40 ${GROUND_E} L 1960 ${GROUND_E}`} c={G.skin} o={0.8} />
-      <g transform={`translate(0 ${lyLift}) rotate(${rot} ${ADAM_X} ${GROUND_E})`}>
+      <SleepingAdam o={sleepO} awake={awake} frame={frame} />
+      <g transform={`translate(${ADAM_X} ${GROUND_E}) scale(${2 - sy} ${sy}) translate(${-ADAM_X} ${-GROUND_E})`}>
         <Person
+          o={1 - sleepO}
           x={ADAM_X}
           y={GROUND_E}
           c={G.adam}
@@ -1011,7 +1050,7 @@ export const LetThereBe: React.FC = () => (
       <Bed src="m_void" from={0} to={T.light + LIGHT.flash + 6} vol={0.5} fadeIn={40} fadeOut={6} />
       <Bed src="m_wonder" from={T.light + LIGHT.flash + 30} to={T.adam + 40} vol={0.44} fadeIn={90} fadeOut={90} />
       <Bed src="m_birds" from={T.day5 + DAY5.birds + 20} to={T.day6 + 60} vol={0.22} fadeIn={40} fadeOut={40} />
-      <Bed src="m_grace" from={T.adam} to={T.title + TITLE_DUR - 4} vol={0.4} fadeIn={90} fadeOut={90} />
+      <Bed src="m_grace" from={T.adam - 70} to={T.title + TITLE_DUR - 4} vol={0.4} fadeIn={90} fadeOut={90} />
       <Bed src="m_birds" from={T.eden} to={T.rest + 200} vol={0.24} fadeIn={40} fadeOut={60} start={25} />
 
       {/* God's first word */}
