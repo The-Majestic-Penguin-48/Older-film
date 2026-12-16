@@ -422,14 +422,14 @@ const shot = (name, seconds, seed, fn, wet = 0.3, peak = 0.9) => {
 // "Let there be light": a bright harp sweep up into a full D major chord.
 shot("n_light", 6, 101, (b, r) => {
   [50, 54, 57, 62, 66, 69, 74].forEach((m, i) => harp(b, i * 0.06, Math.min(76, m), 0.4, r, 5));
-  pad(b, 0.35, 3.2, [38, 50, 57, 62, 66, 69, 74], 0.5, 0.25, 1.2);
+  pad(b, 0.35, 3.2, [50, 57, 62, 66, 69, 74], 0.5, 0.25, 1.2);
   [74, 78, 81, 86].forEach((m, i) => celesta(b, 0.4 + i * 0.12, m, 0.3, 4));
-  piano(b, 0.35, 38, 0.5, 5);
+  piano(b, 0.35, 50, 0.42, 5);
 });
 // Tension: a low B minor chord that swells in and fades (no clash, no air).
 shot("n_tension", 3.4, 102, (b) => {
-  pad(b, 0, 2.4, [35, 42, 47, 50, 54], 0.55, 1.6, 0.6);
-  piano(b, 2.2, 35, 0.35, 1.2);
+  pad(b, 0, 2.4, [47, 54, 59, 62, 66], 0.42, 1.6, 0.6);
+  piano(b, 2.2, 47, 0.32, 1.2);
 });
 // Swell before a title: D major opening up.
 shot("n_swell", 3, 103, (b) => {
@@ -481,8 +481,8 @@ shot("n_sparkle", 2, 131, (b, r) => {
 });
 // The end of a film: one low warm chord with a high bell.
 shot("n_end", 6, 132, (b, r) => {
-  piano(b, 0, 38, 0.55, 6);
-  piano(b, 0, 50, 0.35, 6);
+  piano(b, 0, 50, 0.5, 6);
+  piano(b, 0, 57, 0.3, 6);
   harp(b, 0.02, 57, 0.3, r, 5);
   harp(b, 0.05, 62, 0.25, r, 5);
   celesta(b, 0.1, 78, 0.22, 5);
@@ -490,7 +490,7 @@ shot("n_end", 6, 132, (b, r) => {
 // Sorrow: a B minor chord that comes and goes.
 shot("n_sorrow", 5, 133, (b) => {
   pad(b, 0, 3, [47, 54, 59, 62, 66], 0.45, 1.4, 1.2);
-  piano(b, 0.1, 35, 0.3, 4.5);
+  piano(b, 0.1, 47, 0.28, 4.5);
 });
 // Abel's light going out: one high note, then the same note an octave down.
 shot("n_out", 4, 134, (b) => {
@@ -499,13 +499,13 @@ shot("n_out", 4, 134, (b) => {
 });
 // The Shadow arriving: two low piano notes, a minor sixth falling.
 shot("n_shadow", 4, 135, (b) => {
-  piano(b, 0, 43, 0.4, 4);
-  piano(b, 0.6, 35, 0.45, 3.4);
+  piano(b, 0, 47, 0.4, 4);
+  piano(b, 0.6, 43, 0.42, 3.4);
 });
 // The Shadow sinking into Cain: a low E minor chord, soft and dark.
 shot("n_sinkin", 4, 136, (b) => {
-  pad(b, 0, 1.6, [28, 40, 47, 52, 55], 0.5, 0.9, 1.2);
-  piano(b, 1.4, 28, 0.5, 2.5);
+  pad(b, 0, 1.6, [47, 52, 55, 59, 64], 0.42, 0.9, 1.2);
+  piano(b, 1.4, 40, 0.45, 2.5);
 });
 // The thorns: three low, plucked notes falling.
 shot("n_thorns", 3, 137, (b, r) => {
@@ -523,7 +523,7 @@ shot("n_dawn", 4.5, 139, (b) => {
 });
 // A gift / life given: a warm chord with a little harp spread.
 shot("n_bloom", 4.5, 140, (b, r) => {
-  pad(b, 0, 2.6, [38, 50, 57, 62, 66], 0.45, 0.6, 1.4);
+  pad(b, 0, 2.6, [50, 57, 62, 66, 69], 0.45, 0.6, 1.4);
   [62, 66, 69, 74].forEach((m, i) => harp(b, 0.1 + i * 0.1, m, 0.26, r, 3));
 });
 // A small good moment: two bright celesta notes (a fourth up).
@@ -542,5 +542,5 @@ shot("n_chime", 2.5, 141, (b) => {
 });
 // Darkness falling (a great light goes out): a low B minor piano chord.
 shot("n_dark", 4.5, 170, (b) => {
-  [35, 47, 54, 59].forEach((m, i) => piano(b, i * 0.03, m, 0.4 - i * 0.05, 4.4));
+  [47, 54, 59, 62].forEach((m, i) => piano(b, i * 0.03, m, 0.4 - i * 0.05, 4.4));
 });
